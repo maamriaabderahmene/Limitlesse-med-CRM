@@ -12,7 +12,7 @@ export default function SurveyClientLayout({ children }: { children: React.React
                 </svg>
               </div>
               <div>
-                <h1 className="text-lg font-bold text-[#0D5C63] leading-tight">MM Pharma</h1>
+                <h1 className="text-lg font-bold text-[#0D5C63] leading-tight">LimitlesseMed</h1>
                 <p className="text-xs text-[#44A1A0] font-medium tracking-wide">
                   Excellence in Healthcare
                 </p>
@@ -21,12 +21,12 @@ export default function SurveyClientLayout({ children }: { children: React.React
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-[#475569]">
               <a
-                href="https://www.mmpharma.dev"
+                href="https://www.limitlessemed.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#0D5C63] transition-colors underline underline-offset-2"
               >
-                www.mmpharma.dev
+                www.limitlessemed.com
               </a>
               <span className="hidden sm:inline text-[#94A3B8]">|</span>
               <span>+213 770 06 13 25</span>
@@ -53,12 +53,12 @@ export default function SurveyClientLayout({ children }: { children: React.React
 
       <footer className="border-t border-[#E2E8F0] bg-white">
         <div className="max-w-3xl mx-auto px-4 py-4 sm:py-5 text-center text-xs text-[#94A3B8]">
-          <span className="font-medium text-[#0D5C63]">MM Pharma</span>
+          <span className="font-medium text-[#0D5C63]">LimitlesseMed</span>
           <span className="mx-2">&mdash;</span>
           Excellence in Healthcare
           <span className="mx-2 hidden sm:inline">|</span>
           <span className="block sm:inline mt-0.5 sm:mt-0">
-            &copy; {new Date().getFullYear()} MM Pharma. All rights reserved.
+            &copy; {new Date().getFullYear()} LimitlesseMed. All rights reserved.
           </span>
         </div>
       </footer>

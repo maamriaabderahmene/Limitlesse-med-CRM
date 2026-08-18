@@ -69,7 +69,7 @@ export function SplashScreen({
       aria-valuenow={Math.round(progress)}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label="Loading MM Pharma CRM"
+      aria-label="Loading LimitlesseMed CRM"
     >
       {/* Decorative background elements */}
       <div className={splashClasses.decorativeOrb1} />
@@ -95,12 +95,12 @@ export function SplashScreen({
           <div className={splashClasses.logoWrapper}>
             {/* Logo Icon */}
             <div className={splashClasses.logoIcon}>
-              <span className={splashClasses.logoIconInner}>MM</span>
+              <span className={splashClasses.logoIconInner}>LM</span>
             </div>
             
             {/* Brand Text */}
             <div className={splashClasses.brandText}>
-              <span className={splashClasses.brandName}>MM Pharma</span>
+              <span className={splashClasses.brandName}>LimitlesseMed</span>
               <span className={splashClasses.brandTagline}>CRM Platform</span>
             </div>
           </div>

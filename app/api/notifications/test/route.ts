@@ -12,7 +12,7 @@ export async function POST() {
       userId: user!.id,
       type: NotificationType.SYSTEM_ALERT,
       title: 'Test Notification',
-      body: 'This is a test push notification from BizTrack CRM. If you see this, push is working!',
+      body: 'This is a test push notification from LimitlesseMed CRM. If you see this, push is working!',
       link: '/notifications',
       metadata: { test: true },
     });

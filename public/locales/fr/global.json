@@ -1,8 +1,8 @@
 {
   "app": {
-    "name": "BizTrack CRM",
+    "name": "LimitlesseMed CRM",
     "tagline": "Plateforme de gestion des leads",
-    "fullName": "MM Pharma CRM"
+    "fullName": "LimitlesseMed CRM"
   },
   "nav": {
     "dashboard": "Tableau de bord",
@@ -204,7 +204,7 @@
     "language": "Langue",
     "timezone": "Fuseau horaire",
     "profile": "Profil",
-    "customize": "Personnalisez l'apparence de MM Pharma CRM",
+    "customize": "Personnalisez l'apparence de LimitlesseMed CRM",
     "switchToLight": "Passer en mode clair",
     "switchToDark": "Passer en mode sombre",
     "security": "Sécurité",

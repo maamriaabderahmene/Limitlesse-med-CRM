@@ -60,7 +60,7 @@ export function AppearanceSection({ onSave }: AppearanceSectionProps) {
         <div>
           <h2 className={cls.sectionTitle}>Appearance</h2>
           <p className={cls.sectionDescription}>
-            Customize how MM Pharma CRM looks and feels
+            Customize how LimitlesseMed CRM looks and feels
           </p>
         </div>
       </div>

@@ -1,4 +1,4 @@
-// MM Pharma CRM — Service Worker for Push Notifications
+// LimitlesseMed CRM — Service Worker for Push Notifications
 // This runs in the background and handles push events
 
 self.addEventListener('install', (event) => {
@@ -16,7 +16,7 @@ self.addEventListener('push', (event) => {
   console.log('[SW] Push received:', event);
 
   let data = {
-    title: 'MM Pharma CRM',
+    title: 'LimitlesseMed CRM',
     body: 'You have a new notification',
     icon: '/icons/notification-icon.svg',
     badge: '/icons/badge-icon.svg',

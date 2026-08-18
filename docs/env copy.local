@@ -1,4 +1,4 @@
-MONGODB_URI=mongodb://biztrackcrmprod_db_user:yTXQA42cXBZCSRo9@ac-92hx68b-shard-00-00.c5jkoum.mongodb.net:27017,ac-92hx68b-shard-00-01.c5jkoum.mongodb.net:27017,ac-92hx68b-shard-00-02.c5jkoum.mongodb.net:27017/biztrack_db?replicaSet=atlas-b38f2b-shard-0&authSource=admin&retryWrites=true&w=majority&ssl=true&appName=Biztrack
+MONGODB_URI=mongodb+srv://dimahania6666_db_user:359MJwbueTdOvzKw@cluster0.s8omxz1.mongodb.net/?appName=Cluster0
 AUTH_SECRET=kXNxI16oWuD2oLaCGxjQk0fdw52QHG6rJDm2TgVkLuA=
 NEXTAUTH_SECRET=kXNxI16oWuD2oLaCGxjQk0fdw52QHG6rJDm2TgVkLuA=
 NEXTAUTH_URL=http://localhost:3000
@@ -9,7 +9,7 @@ AUTH_TRUST_HOST=true
 VAPID_PUBLIC_KEY=BLsxETVIKYt0dzaOErMyAiBXJYA44Ri013pRWCJ3aEd3kXtCKYcvjf3wuyqVYI-f3sx_WsVEpuLUO1krxhJcSOM
 NEXT_PUBLIC_VAPID_PUBLIC_KEY=BLsxETVIKYt0dzaOErMyAiBXJYA44Ri013pRWCJ3aEd3kXtCKYcvjf3wuyqVYI-f3sx_WsVEpuLUO1krxhJcSOM
 VAPID_PRIVATE_KEY=Nj9ZlIQAU_1_p4eFqxCEqlqaDO32qRsirjnU5oMWmkU
-VAPID_EMAIL=admin@mmpharma.dz
+VAPID_EMAIL=admin@limitlessemed.com
 
 # OpenWA WhatsApp Integration
 OPENWA_BASE_URL=https://whatsapp.mmpharma.dev/api

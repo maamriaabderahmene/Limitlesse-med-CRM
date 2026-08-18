@@ -500,13 +500,13 @@ export default function SurveyClientPage({ params }: { params: { id: string } })
           </p>
 
           <div className="bg-[#F8FAFC] rounded-2xl border border-[#E2E8F0] p-5 sm:p-6 text-left">
-            <p className="text-sm font-semibold text-[#0D5C63] mb-1">MM Pharma Team</p>
+            <p className="text-sm font-semibold text-[#0D5C63] mb-1">LimitlesseMed Team</p>
             <p className="text-xs text-[#64748B]">
               Your feedback helps us improve our products and services.
             </p>
             <div className="mt-4 pt-4 border-t border-[#E2E8F0] flex flex-wrap gap-x-4 gap-y-2 text-xs">
-              <a href="https://www.mmpharma.dev" target="_blank" rel="noopener noreferrer" className="text-[#44A1A0] hover:text-[#0D5C63] underline underline-offset-2 transition-colors">
-                www.mmpharma.dev
+              <a href="https://www.limitlessemed.com" target="_blank" rel="noopener noreferrer" className="text-[#44A1A0] hover:text-[#0D5C63] underline underline-offset-2 transition-colors">
+                www.limitlessemed.com
               </a>
               <span>+213 770 06 13 25</span>
               <a href="https://wa.me/213770061325" target="_blank" rel="noopener noreferrer" className="text-[#25D366] hover:text-[#20BD5A] underline underline-offset-2 transition-colors">
@@ -553,7 +553,7 @@ export default function SurveyClientPage({ params }: { params: { id: string } })
             </h2>
 
             <p className="text-sm text-[#475569] leading-relaxed mb-6">
-              {survey?.description ?? 'Thank you for helping MM Pharma improve its products and services.'}
+              {survey?.description ?? 'Thank you for helping LimitlesseMed improve its products and services.'}
             </p>
 
             <div className="bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-4 mb-6">

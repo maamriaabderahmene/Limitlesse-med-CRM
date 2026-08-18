@@ -17,7 +17,7 @@ export async function downloadImportTemplate() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'biztrack-import-template.xlsx';
+  a.download = 'limitlessemed-import-template.xlsx';
   a.click();
   URL.revokeObjectURL(url);
 }

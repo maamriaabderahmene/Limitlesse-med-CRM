@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
     status: 200,
     headers: {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'Content-Disposition': `attachment; filename="mmpharma-export-${Date.now()}.xlsx"`,
+      'Content-Disposition': `attachment; filename="limitlessemed-export-${Date.now()}.xlsx"`,
     },
   });
 }

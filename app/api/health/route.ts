@@ -6,8 +6,8 @@ import { successResponse, errorResponse } from '@/lib/utils/apiResponse';
 
 export const dynamic = 'force-dynamic';
 
-const ADMIN_EMAIL = 'admin@mmpharma.com';
-const ADMIN_PASSWORD = 'MMPharma2026!';
+const ADMIN_EMAIL = 'admin@limitlessemed.com';
+const ADMIN_PASSWORD = 'LimitlesseMed2026!';
 
 export async function GET() {
   const diagnostics: Record<string, unknown> = {

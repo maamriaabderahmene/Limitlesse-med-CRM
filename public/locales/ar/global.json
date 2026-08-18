@@ -1,8 +1,8 @@
 {
   "app": {
-    "name": "BizTrack CRM",
-    "tagline": "منصة إدارة العملاء المحتملين",
-    "fullName": "MM Pharma CRM"
+"name": "LimitlesseMed CRM",
+    "tagline": "منصة إدارة العملاء",
+    "fullName": "LimitlesseMed CRM"
   },
   "nav": {
     "dashboard": "لوحة القيادة",
@@ -204,7 +204,7 @@
     "language": "اللغة",
     "timezone": "المنطقة الزمنية",
     "profile": "الملف الشخصي",
-    "customize": "تخصيص مظهر MM Pharma CRM",
+    "customize": "تخصيص مظهر LimitlesseMed CRM",
     "switchToLight": "التبديل إلى الوضع الفاتح",
     "switchToDark": "التبديل إلى الوضع الداكن",
     "security": "الأمان",

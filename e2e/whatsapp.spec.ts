@@ -18,7 +18,7 @@ const BASE_URL = process.env.E2E_BASE_URL || 'https://mmparapharma-erp.vercel.ap
 test.describe('WhatsApp Integration', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(`${BASE_URL}/login`);
-    await page.fill('[name="email"]', 'test@mmpharma.com');
+    await page.fill('[name="email"]', 'test@limitlessemed.com');
     await page.fill('[name="password"]', 'testpass');
     await page.click('button[type="submit"]');
     await page.waitForURL('**/dashboard');

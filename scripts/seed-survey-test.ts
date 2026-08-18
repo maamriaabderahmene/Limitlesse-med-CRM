@@ -8,13 +8,13 @@ async function main() {
 
   const doc = await SurveyType.create({
     surveyTypeId: genSurveyTypeId(),
-    title: 'MM Pharma Brand Satisfaction Survey',
-    description: 'Help us improve MM Pharma products and services.',
+    title: 'LimitlesseMed Brand Satisfaction Survey',
+    description: 'Help us improve LimitlesseMed products and services.',
     createdBy: new mongoose.Types.ObjectId(),
     questions: [
       {
         questionId: genQuestionId(),
-        label: 'How satisfied are you with MM Pharma products overall?',
+        label: 'How satisfied are you with LimitlesseMed products overall?',
         type: 'RATING',
         required: true,
         order: 1,
@@ -23,7 +23,7 @@ async function main() {
       },
       {
         questionId: genQuestionId(),
-        label: 'Which MM Pharma product line do you use most?',
+        label: 'Which LimitlesseMed product line do you use most?',
         type: 'SINGLE_CHOICE',
         required: true,
         order: 2,
@@ -31,7 +31,7 @@ async function main() {
       },
       {
         questionId: genQuestionId(),
-        label: 'Any additional feedback for MM Pharma?',
+        label: 'Any additional feedback for LimitlesseMed?',
         type: 'LONG_TEXT',
         required: false,
         order: 3,

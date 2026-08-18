@@ -9,13 +9,13 @@
     "OPENWA_API_KEY": "owa_k1_90fd2b8f322d8119707d0d9c67990893d552d295376de6141bc2b27dfc77021a",
     "WEBHOOK_SIGNING_SECRET": "WwSvQ6XaDO7E5fGexjC9MTvmSK+h9E3cveljmSnLiRY=",
     "OPENWA_WEBHOOK_URL": "https://mmparapharma-erp.vercel.app/api/whatsapp/webhooks",
-    "NEXT_PUBLIC_BASE_URL": "https://mmparapharma-erp.vercel.app",
-    "MONGODB_URI": "mongodb://biztrackcrmprod_db_user:yTXQA42cXBZCSRo9@ac-92hx68b-shard-00-00.c5jkoum.mongodb.net:27017,ac-92hx68b-shard-00-01.c5jkoum.mongodb.net:27017,ac-92hx68b-shard-00-02.c5jkoum.mongodb.net:27017/biztrack_db?replicaSet=atlas-b38f2b-shard-0&authSource=admin&retryWrites=true&w=majority&ssl=true&appName=Biztrack",
+    "NEXT_PUBLIC_BASE_URL": "https://limitlessemed-crm.vercel.app",
+    "MONGODB_URI": "mongodb+srv://dimahania6666_db_user:359MJwbueTdOvzKw@cluster0.s8omxz1.mongodb.net/?appName=Cluster0",
     "NEXTAUTH_SECRET": "kXNxI16oWuD2oLaCGxjQk0fdw52QHG6rJDm2TgVkLuA=",
-    "NEXTAUTH_URL": "https://mmparapharma-erp.vercel.app",
-    "CLOUDINARY_CLOUD_NAME": "zrtlpidg",
-    "CLOUDINARY_API_KEY": "394969463292733",
-    "CLOUDINARY_API_SECRET": "jYnrcf6Zv0VgfoCcaNSLqkpyoQg"
+    "NEXTAUTH_URL": "https://limitlessemed-crm.vercel.app",
+    "CLOUDINARY_CLOUD_NAME": "hbu0fqf7",
+    "CLOUDINARY_API_KEY": "933384288125958",
+    "CLOUDINARY_API_SECRET": "3kJxSZFJAe8DAWwVHCsiPgE6jgk"
   },
   "functions": {
     "app/api/whatsapp/webhooks/route.ts": {

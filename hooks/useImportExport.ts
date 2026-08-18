@@ -35,7 +35,7 @@ export function useExport() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mmpharma-export-${Date.now()}.xlsx`;
+      a.download = `limitlessemed-export-${Date.now()}.xlsx`;
       a.click();
       URL.revokeObjectURL(url);
     },

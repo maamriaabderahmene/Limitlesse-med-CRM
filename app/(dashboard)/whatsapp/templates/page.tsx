@@ -38,7 +38,7 @@ function TemplateBubblePreview({ template }: { template: WhatsAppTemplate }) {
     }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
         <Avatar sx={{ width: 28, height: 28, bgcolor: '#075e54', fontSize: 14 }}>B</Avatar>
-        <Typography variant="caption" fontWeight={600} color="text.secondary">BizTrack Bot</Typography>
+        <Typography variant="caption" fontWeight={600} color="text.secondary">LimitlesseMed Bot</Typography>
         <Typography variant="caption" color="text.disabled">• just now</Typography>
       </Box>
       <Box sx={{

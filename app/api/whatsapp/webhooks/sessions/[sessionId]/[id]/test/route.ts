@@ -42,7 +42,7 @@ export async function POST(
     const testPayload = {
       event: 'webhook.test',
       data: {
-        message: 'This is a test webhook from BizTrack CRM',
+        message: 'This is a test webhook from LimitlesseMed CRM',
         timestamp: new Date().toISOString(),
         webhookId: webhook._id,
       },
@@ -51,7 +51,7 @@ export async function POST(
     try {
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        'User-Agent': 'BizTrack-CRM-Webhook/1.0',
+        'User-Agent': 'LimitlesseMed-CRM-Webhook/1.0',
       };
 
       // Sign with the global signing secret when the destination is our own
