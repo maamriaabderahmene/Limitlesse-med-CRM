@@ -1,0 +1,2985 @@
+{
+  "generatedAt": "2026-03-28T01:23:50.290Z",
+  "root": "C:\\Users\\aamaa\\Desktop\\BizTrack-CRM",
+  "totals": {
+    "CAT_A": 67,
+    "CAT_B": 52,
+    "CAT_C": 0,
+    "CAT_D": 11,
+    "CAT_E": 284,
+    "all": 414
+  },
+  "categories": {
+    "CAT_A": {
+      "label": "Native HTML Interactive Elements",
+      "severity": "error",
+      "findings": [
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 39,
+          "pattern": "<select",
+          "replacement": "AppSelect/AppAutocomplete",
+          "excerpt": "<select"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 49,
+          "pattern": "<select",
+          "replacement": "AppSelect/AppAutocomplete",
+          "excerpt": "<select"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 63,
+          "pattern": "<table",
+          "replacement": "AppTable/AppDataGrid",
+          "excerpt": "<table className=\"w-full\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 65,
+          "pattern": "<tr",
+          "replacement": "AppTable rows",
+          "excerpt": "<tr className=\"bg-surface-overlay text-xs uppercase tracking-wider text-ink-faint\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 66,
+          "pattern": "<th",
+          "replacement": "AppTable header cells",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Time</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 67,
+          "pattern": "<th",
+          "replacement": "AppTable header cells",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Actor</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 68,
+          "pattern": "<th",
+          "replacement": "AppTable header cells",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Action</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 69,
+          "pattern": "<th",
+          "replacement": "AppTable header cells",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Target</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 70,
+          "pattern": "<th",
+          "replacement": "AppTable header cells",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Details</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 76,
+          "pattern": "<tr",
+          "replacement": "AppTable rows",
+          "excerpt": "<tr key={i}>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 78,
+          "pattern": "<td",
+          "replacement": "AppTable cells",
+          "excerpt": "<td key={j} className=\"px-4 py-3\"><div className=\"h-4 w-20 shimmer rounded\" /></td>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 83,
+          "pattern": "<tr",
+          "replacement": "AppTable rows",
+          "excerpt": "<tr>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 84,
+          "pattern": "<td",
+          "replacement": "AppTable cells",
+          "excerpt": "<td colSpan={5} className=\"text-center py-12 text-ink-faint text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 90,
+          "pattern": "<tr",
+          "replacement": "AppTable rows",
+          "excerpt": "<tr key={log._id as string} className=\"hover:bg-surface-overlay/50 transition-colors\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 91,
+          "pattern": "<td",
+          "replacement": "AppTable cells",
+          "excerpt": "<td className=\"px-4 py-3 text-xs text-ink-muted whitespace-nowrap\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 95,
+          "pattern": "<td",
+          "replacement": "AppTable cells",
+          "excerpt": "<td className=\"px-4 py-3 text-sm text-ink\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 99,
+          "pattern": "<td",
+          "replacement": "AppTable cells",
+          "excerpt": "<td className=\"px-4 py-3\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 104,
+          "pattern": "<td",
+          "replacement": "AppTable cells",
+          "excerpt": "<td className=\"px-4 py-3 text-sm text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 110,
+          "pattern": "<td",
+          "replacement": "AppTable cells",
+          "excerpt": "<td className=\"px-4 py-3 text-xs text-ink-faint max-w-xs truncate\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 123,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 129,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 67,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 122,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button onClick={openAssignModal} className=\"btn-accent flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 127,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button onClick={openImportWizard} className=\"btn-ghost flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 131,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button onClick={openExportDialog} className=\"btn-ghost flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 144,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 154,
+          "pattern": "<select",
+          "replacement": "AppSelect/AppAutocomplete",
+          "excerpt": "<select"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 166,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 175,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 181,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 254,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 264,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 122,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 134,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 152,
+          "pattern": "<form",
+          "replacement": "Controlled state + AppButton actions",
+          "excerpt": "<form"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 161,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 167,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button type=\"submit\" disabled={addComment.isPending} className=\"btn-accent px-3\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 199,
+          "pattern": "<form",
+          "replacement": "Controlled state + AppButton actions",
+          "excerpt": "<form"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 209,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 216,
+          "pattern": "<textarea",
+          "replacement": "AppTextField multiline",
+          "excerpt": "<textarea"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 223,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button type=\"submit\" disabled={addNote.isPending} className=\"btn-accent px-3 self-end\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 33,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button onClick={() => setShowCreateModal(true)} className=\"btn-accent flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 41,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 121,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button onClick={onClose} className=\"p-1 rounded text-ink-faint hover:text-ink\"><X className=\"w-5 h-5\" /></button>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 123,
+          "pattern": "<form",
+          "replacement": "Controlled state + AppButton actions",
+          "excerpt": "<form onSubmit={handleSubmit} className=\"space-y-4\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 132,
+          "pattern": "<label",
+          "replacement": "FormLabel/InputLabel via wrappers",
+          "excerpt": "<label className=\"block text-sm font-medium text-ink-muted mb-1\">{f.label}</label>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 133,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 143,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button type=\"button\" onClick={onClose} className=\"btn-ghost flex-1\">Cancel</button>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 144,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button type=\"submit\" disabled={createUser.isPending} className=\"btn-accent flex-1\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 67,
+          "pattern": "<select",
+          "replacement": "AppSelect/AppAutocomplete",
+          "excerpt": "<select"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 33,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button onClick={() => setShowCreateModal(true)} className=\"btn-accent flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 42,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 148,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button onClick={onClose} className=\"p-1 rounded text-ink-faint hover:text-ink\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 152,
+          "pattern": "<form",
+          "replacement": "Controlled state + AppButton actions",
+          "excerpt": "<form onSubmit={handleSubmit} className=\"space-y-4\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 159,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button type=\"button\" onClick={onClose} className=\"btn-ghost flex-1\">Cancel</button>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 160,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button type=\"submit\" disabled={createUser.isPending} className=\"btn-accent flex-1 disabled:opacity-50\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 180,
+          "pattern": "<label",
+          "replacement": "FormLabel/InputLabel via wrappers",
+          "excerpt": "<label className=\"block text-sm font-medium text-ink-muted mb-1\">{label}</label>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 181,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 59,
+          "pattern": "<form",
+          "replacement": "Controlled state + AppButton actions",
+          "excerpt": "<form onSubmit={handleSubmit} className=\"card p-8 space-y-6\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 73,
+          "pattern": "<label",
+          "replacement": "FormLabel/InputLabel via wrappers",
+          "excerpt": "<label htmlFor=\"email\" className=\"block text-sm font-medium text-ink-muted mb-1.5\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 76,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 87,
+          "pattern": "<label",
+          "replacement": "FormLabel/InputLabel via wrappers",
+          "excerpt": "<label htmlFor=\"password\" className=\"block text-sm font-medium text-ink-muted mb-1.5\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 90,
+          "pattern": "<input",
+          "replacement": "AppTextField/AppCheckbox/AppSwitch/AppRadioGroup/AppSlider",
+          "excerpt": "<input"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 102,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 30,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 68,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        },
+        {
+          "file": "components/layout/Sidebar.tsx",
+          "line": 91,
+          "pattern": "<button",
+          "replacement": "AppButton",
+          "excerpt": "<button"
+        }
+      ]
+    },
+    "CAT_B": {
+      "label": "Native HTML Structural/Display Elements used as UI Components",
+      "severity": "warning",
+      "findings": [
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 30,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 34,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-muted mt-0.5\">Immutable activity trail</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 109,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 113,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-muted mt-0.5\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 192,
+          "pattern": "<div style>",
+          "replacement": "MUI Box/Stack/Grid",
+          "excerpt": "<div className=\"ag-theme-alpine-dark card\" style={{ height: 'calc(100vh - 250px)' }}>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 232,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h3 className=\"font-medium text-ink truncate group-hover:text-accent transition-colors\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 239,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-muted font-mono\">{biz.phoneNumber as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 53,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "if (!biz) return <p className=\"text-ink-muted\">Business not found.</p>;"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 66,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink\">{biz.businessName}</h1>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 68,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-faint font-mono\">{biz.bizId}</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 83,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"mt-4 text-sm text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 92,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h3 className=\"text-xs font-semibold text-ink-muted uppercase tracking-wider mb-2\">Treatment Status</h3>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 174,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-faint text-center py-8\">No comments yet</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 188,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-muted\">{c.text as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 231,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-faint text-center py-8\">No notes yet</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 236,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h4 className=\"text-sm font-medium text-ink mb-1\">{n.title as string}</h4>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 237,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-xs text-ink-muted\">{n.body as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 238,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-2xs text-ink-faint mt-2\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 256,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-2xs text-ink-faint uppercase tracking-wider flex items-center gap-1 mb-0.5\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 260,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink\">{value}</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 27,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 31,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-muted mt-0.5\">{commercials.length} commercials</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 62,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-ink-muted\">No commercials found</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 70,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h3 className=\"font-medium text-ink\">{c.fullName as string}</h3>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 71,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-xs text-ink-faint font-mono\">{c.userId as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 81,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-muted\">{c.email as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 120,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h2 className=\"text-lg font-semibold text-ink\">Create Commercial</h2>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 148,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "{createUser.isError && <p className=\"text-sm text-danger\">{(createUser.error as Error).message}</p>}"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 63,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 91,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h3 className=\"text-sm font-semibold text-ink mb-4\">Top Workers by Calls</h3>"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 93,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-faint text-center py-12\">No call data in this period</p>"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 117,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h3 className=\"text-sm font-semibold text-ink mb-4\">Interest Distribution</h3>"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 119,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-faint text-center py-12\">No interest data</p>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 8,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 15,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h2 className=\"text-sm font-semibold text-ink mb-2\">Platform Information</h2>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 33,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h2 className=\"text-sm font-semibold text-ink mb-2\">Cron Jobs</h2>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 35,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 43,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h2 className=\"text-sm font-semibold text-ink mb-2\">Session Configuration</h2>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 27,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 31,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-muted mt-0.5\">{workers.length} workers</p>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 65,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-ink-muted\">No workers found</p>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 87,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h3 className=\"font-medium text-ink group-hover:text-accent transition-colors\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 90,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-xs text-ink-faint font-mono\">{worker.userId as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 102,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-ink-muted\">{worker.email as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 147,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h2 className=\"text-lg font-semibold text-ink\">Create {role === Role.CC ? 'Worker' : 'Commercial'}</h2>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 165,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm text-danger\">{(createUser.error as Error).message}</p>"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 55,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-ink-muted text-sm\">Plateforme de Gestion des Leads</p>"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 61,
+          "pattern": "<hN",
+          "replacement": "MUI Typography variant=hN",
+          "excerpt": "<h2 className=\"text-lg font-semibold text-ink mb-1\">Sign in</h2>"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 62,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-ink-faint text-sm\">Enter your credentials to continue</p>"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 118,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-center text-ink-faint text-xs mt-8\">"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 59,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-sm font-medium text-ink leading-tight\">{user?.name as string}</p>"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 60,
+          "pattern": "<p",
+          "replacement": "MUI Typography",
+          "excerpt": "<p className=\"text-2xs text-ink-faint uppercase tracking-wider\">{role}</p>"
+        }
+      ]
+    },
+    "CAT_C": {
+      "label": "Self-Built UI Primitives",
+      "severity": "error",
+      "findings": []
+    },
+    "CAT_D": {
+      "label": "Third-Party UI Library Components (Non-MUI)",
+      "severity": "error",
+      "findings": [
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 10,
+          "pattern": "lucide-react",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "} from 'lucide-react';"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 23,
+          "pattern": "lucide-react",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "} from 'lucide-react';"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 18,
+          "pattern": "lucide-react",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "} from 'lucide-react';"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 15,
+          "pattern": "lucide-react",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "} from 'lucide-react';"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 13,
+          "pattern": "lucide-react",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "} from 'lucide-react';"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 3,
+          "pattern": "lucide-react",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "import { Settings } from 'lucide-react';"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 14,
+          "pattern": "lucide-react",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "} from 'lucide-react';"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 12,
+          "pattern": "lucide-react",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "} from 'lucide-react';"
+        },
+        {
+          "file": "components/layout/Sidebar.tsx",
+          "line": 18,
+          "pattern": "lucide-react",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "} from 'lucide-react';"
+        },
+        {
+          "file": "lib/utils.ts",
+          "line": 1,
+          "pattern": "clsx",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "import { clsx, type ClassValue } from 'clsx';"
+        },
+        {
+          "file": "lib/utils.ts",
+          "line": 2,
+          "pattern": "tailwind-merge",
+          "replacement": "Replace with App* wrapper / MUI equivalent",
+          "excerpt": "import { twMerge } from 'tailwind-merge';"
+        }
+      ]
+    },
+    "CAT_E": {
+      "label": "Inline Style Pollution & Rogue className Styling",
+      "severity": "warning",
+      "findings": [
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 30,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 31,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Shield className=\"w-5 h-5 text-accent\" />"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 34,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-muted mt-0.5\">Immutable activity trail</p>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 38,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-3 flex items-center gap-3 flex-wrap\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 42,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"bg-surface-sunken border border-surface-border rounded-lg px-3 py-2 text-sm text-ink outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 52,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"bg-surface-sunken border border-surface-border rounded-lg px-3 py-2 text-sm text-ink outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 62,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card overflow-hidden\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 63,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<table className=\"w-full\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 65,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<tr className=\"bg-surface-overlay text-xs uppercase tracking-wider text-ink-faint\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 66,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Time</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 67,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Actor</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 68,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Action</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 69,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Target</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 70,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<th className=\"text-left px-4 py-3 font-medium\">Details</th>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 78,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<td key={j} className=\"px-4 py-3\"><div className=\"h-4 w-20 shimmer rounded\" /></td>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 84,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<td colSpan={5} className=\"text-center py-12 text-ink-faint text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 90,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<tr key={log._id as string} className=\"hover:bg-surface-overlay/50 transition-colors\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 91,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<td className=\"px-4 py-3 text-xs text-ink-muted whitespace-nowrap\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 92,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Clock className=\"w-3 h-3 inline mr-1\" />"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 95,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<td className=\"px-4 py-3 text-sm text-ink\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 96,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<User className=\"w-3 h-3 inline mr-1 text-ink-faint\" />"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 99,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<td className=\"px-4 py-3\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 100,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-xs font-medium bg-accent-muted text-accent rounded-full px-2 py-0.5\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 104,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<td className=\"px-4 py-3 text-sm text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 105,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-xs bg-surface-overlay rounded px-1.5 py-0.5 mr-1\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 108,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"font-mono text-xs text-ink-faint\">{(log.targetId as string)?.slice(0, 12)}</span>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 110,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<td className=\"px-4 py-3 text-xs text-ink-faint max-w-xs truncate\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 122,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-center gap-2 py-2\">"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 126,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"btn-ghost disabled:opacity-30 text-sm\""
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 128,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-sm text-ink-muted\">Page {page} of {meta.totalPages}</span>"
+        },
+        {
+          "file": "app/(dashboard)/audit/page.tsx",
+          "line": 132,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"btn-ghost disabled:opacity-30 text-sm\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 24,
+          "pattern": "css import",
+          "replacement": "Keep only global reset/fonts; migrate component styles into MUI theme/sx",
+          "excerpt": "import 'ag-grid-community/styles/ag-grid.css';"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 25,
+          "pattern": "css import",
+          "replacement": "Keep only global reset/fonts; migrate component styles into MUI theme/sx",
+          "excerpt": "import 'ag-grid-community/styles/ag-theme-alpine.css';"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 66,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center gap-1\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 69,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"p-1.5 rounded-md text-ink-faint hover:text-accent hover:bg-accent-muted transition-colors\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 72,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Phone className=\"w-3.5 h-3.5\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 107,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-between\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 109,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 110,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Building2 className=\"w-5 h-5 text-accent\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 113,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-muted mt-0.5\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 120,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 122,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button onClick={openAssignModal} className=\"btn-accent flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 123,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<UserPlus className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 127,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button onClick={openImportWizard} className=\"btn-ghost flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 128,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Upload className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 131,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button onClick={openExportDialog} className=\"btn-ghost flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 132,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Download className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 140,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-3 flex items-center gap-3\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 142,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"relative flex-1 max-w-md\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 143,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Search className=\"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 149,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-full bg-surface-sunken border border-surface-border rounded-lg pl-10 pr-4 py-2 text-sm text-ink placeholder:text-ink-faint outline-none transition-colors focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 157,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"bg-surface-sunken border border-surface-border rounded-lg px-3 py-2 text-sm text-ink outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 171,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-20 bg-surface-sunken border border-surface-border rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-faint outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 174,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center border-l border-surface-border pl-3 gap-1\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 179,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<List className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 185,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<LayoutGrid className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 192,
+          "pattern": "style={{...}}",
+          "replacement": "Use MUI sx and promote recurring patterns to theme overrides",
+          "excerpt": "<div className=\"ag-theme-alpine-dark card\" style={{ height: 'calc(100vh - 250px)' }}>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 194,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-center h-full\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 195,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"w-8 h-8 border-2 border-accent/30 border-t-accent rounded-full animate-spin\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 216,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 220,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-4 w-3/4 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 221,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-3 w-1/2 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 222,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-3 w-1/3 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 228,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"card p-4 hover:border-accent/30 transition-colors cursor-pointer group\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 231,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-start justify-between mb-2\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 232,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h3 className=\"font-medium text-ink truncate group-hover:text-accent transition-colors\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 239,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-muted font-mono\">{biz.phoneNumber as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 240,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-between mt-3 text-xs text-ink-faint\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 243,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-accent font-medium\">Score: {biz.leadScore as number}</span>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 253,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-center gap-2 py-4\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 257,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"btn-ghost disabled:opacity-30\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 261,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-sm text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/page.tsx",
+          "line": 267,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"btn-ghost disabled:opacity-30\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 44,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-6 w-1/3 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 45,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-4 w-1/4 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 46,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-4 w-1/2 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 53,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "if (!biz) return <p className=\"text-ink-muted\">Business not found.</p>;"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 59,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"max-w-5xl space-y-6 animate-fade-in\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 62,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-start justify-between mb-4\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 64,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center gap-2 mb-1\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 65,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Building2 className=\"w-5 h-5 text-accent\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 66,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink\">{biz.businessName}</h1>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 68,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-faint font-mono\">{biz.bizId}</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 75,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-2 md:grid-cols-4 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 83,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"mt-4 text-sm text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 84,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<MapPin className=\"w-3.5 h-3.5 inline mr-1 text-ink-faint\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 91,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"mt-4 p-3 bg-surface-sunken rounded-lg\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 92,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h3 className=\"text-xs font-semibold text-ink-muted uppercase tracking-wider mb-2\">Treatment Status</h3>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 93,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex flex-wrap gap-2 text-xs\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 100,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"px-2 py-0.5 rounded-full bg-surface-overlay text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 105,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"px-2 py-0.5 rounded-full bg-accent-muted text-accent\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 110,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"px-2 py-0.5 rounded-full bg-accent-muted text-accent font-medium\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 121,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"border-b border-surface-border flex\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 131,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<MessageSquare className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 143,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<StickyNote className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 159,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"flex gap-2\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 165,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"flex-1 bg-surface-sunken border border-surface-border rounded-lg px-4 py-2 text-sm text-ink placeholder:text-ink-faint outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 167,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button type=\"submit\" disabled={addComment.isPending} className=\"btn-accent px-3\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 168,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Send className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 174,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-faint text-center py-8\">No comments yet</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 178,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div key={c._id as string} className=\"bg-surface-sunken rounded-lg p-3\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 179,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center gap-2 mb-1\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 180,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-xs font-medium text-ink\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 183,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-2xs text-ink-faint\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 184,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Clock className=\"w-3 h-3 inline mr-0.5\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 188,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-muted\">{c.text as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 213,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-full bg-surface-sunken border border-surface-border rounded-lg px-4 py-2 text-sm text-ink placeholder:text-ink-faint outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 215,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 221,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"flex-1 bg-surface-sunken border border-surface-border rounded-lg px-4 py-2 text-sm text-ink placeholder:text-ink-faint outline-none focus:border-accent resize-none\""
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 223,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button type=\"submit\" disabled={addNote.isPending} className=\"btn-accent px-3 self-end\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 224,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<StickyNote className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 231,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-faint text-center py-8\">No notes yet</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 233,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-1 md:grid-cols-2 gap-3\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 235,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div key={n._id as string} className=\"bg-surface-sunken rounded-lg p-3 border-l-2 border-accent/30\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 236,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h4 className=\"text-sm font-medium text-ink mb-1\">{n.title as string}</h4>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 237,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-xs text-ink-muted\">{n.body as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 238,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-2xs text-ink-faint mt-2\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 256,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-2xs text-ink-faint uppercase tracking-wider flex items-center gap-1 mb-0.5\">"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 257,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Icon className=\"w-3 h-3\" />"
+        },
+        {
+          "file": "app/(dashboard)/businesses/[id]/page.tsx",
+          "line": 260,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink\">{value}</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 25,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-between\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 27,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 28,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Briefcase className=\"w-5 h-5 text-accent\" />"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 31,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-muted mt-0.5\">{commercials.length} commercials</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 33,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button onClick={() => setShowCreateModal(true)} className=\"btn-accent flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 34,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<UserPlus className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 39,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"relative max-w-md\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 40,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Search className=\"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint\" />"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 46,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-full bg-surface-sunken border border-surface-border rounded-lg pl-10 pr-4 py-2 text-sm text-ink placeholder:text-ink-faint outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 51,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 54,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-5 w-2/3 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 55,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-4 w-1/2 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 60,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-12 text-center\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 61,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Briefcase className=\"w-10 h-10 text-ink-faint mx-auto mb-3\" />"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 62,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-ink-muted\">No commercials found</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 65,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 67,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div key={c._id as string} className=\"card p-5 hover:border-accent/30 transition-colors\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 68,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-start justify-between mb-3\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 70,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h3 className=\"font-medium text-ink\">{c.fullName as string}</h3>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 71,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-xs text-ink-faint font-mono\">{c.userId as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 77,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Radio className=\"w-3 h-3\" />"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 81,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-muted\">{c.email as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 82,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center gap-3 mt-3 text-xs text-ink-faint\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 83,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"flex items-center gap-1\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 84,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Shield className=\"w-3 h-3\" />"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 88,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"flex items-center gap-1\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 89,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<MapPin className=\"w-3 h-3\" />"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 117,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 118,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-6 w-full max-w-md animate-scale-in\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 119,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-between mb-6\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 120,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h2 className=\"text-lg font-semibold text-ink\">Create Commercial</h2>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 121,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button onClick={onClose} className=\"p-1 rounded text-ink-faint hover:text-ink\"><X className=\"w-5 h-5\" /></button>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 132,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<label className=\"block text-sm font-medium text-ink-muted mb-1\">{f.label}</label>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 138,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-full bg-surface-sunken border border-surface-border rounded-lg px-4 py-2 text-sm text-ink outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 142,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex gap-3 pt-2\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 143,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button type=\"button\" onClick={onClose} className=\"btn-ghost flex-1\">Cancel</button>"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 144,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button type=\"submit\" disabled={createUser.isPending} className=\"btn-accent flex-1\">"
+        },
+        {
+          "file": "app/(dashboard)/commercials/page.tsx",
+          "line": 148,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "{createUser.isError && <p className=\"text-sm text-danger\">{(createUser.error as Error).message}</p>}"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 38,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-8 w-48 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 39,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-5 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 42,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-8 w-16 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 43,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-4 w-24 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 47,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-2 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 48,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-4 h-80 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 49,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-4 h-80 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 62,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-between\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 63,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 64,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<BarChart3 className=\"w-5 h-5 text-accent\" />"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 70,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"bg-surface-sunken border border-surface-border rounded-lg px-3 py-2 text-sm text-ink outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 79,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-2 md:grid-cols-5 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 88,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-1 lg:grid-cols-2 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 91,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h3 className=\"text-sm font-semibold text-ink mb-4\">Top Workers by Calls</h3>"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 93,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-faint text-center py-12\">No call data in this period</p>"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 117,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h3 className=\"text-sm font-semibold text-ink mb-4\">Interest Distribution</h3>"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 119,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-faint text-center py-12\">No interest data</p>"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 147,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "formatter={(value: string) => <span className=\"text-ink-muted text-xs\">{value}</span>}"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 164,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-4 group hover:border-accent/20 transition-colors\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 166,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center gap-1.5 mt-1 text-xs text-ink-faint\">"
+        },
+        {
+          "file": "app/(dashboard)/performance/page.tsx",
+          "line": 167,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Icon className=\"w-3.5 h-3.5\" />"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 8,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 9,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Settings className=\"w-5 h-5 text-accent\" />"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 13,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-6 max-w-2xl space-y-6\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 15,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h2 className=\"text-sm font-semibold text-ink mb-2\">Platform Information</h2>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 16,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"space-y-2 text-sm text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 17,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex justify-between py-2 border-b border-surface-border\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 19,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-ink font-medium\">MM Pharma CRM v1.0</span>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 21,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex justify-between py-2 border-b border-surface-border\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 23,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-ink\">Next.js 14 / MongoDB / TypeScript</span>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 25,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex justify-between py-2 border-b border-surface-border\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 27,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-ink\">58</span>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 33,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h2 className=\"text-sm font-semibold text-ink mb-2\">Cron Jobs</h2>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 34,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"bg-surface-sunken rounded-lg p-4 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 35,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 36,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<strong className=\"text-ink\">Presence Auto-Absent:</strong> Runs every 5 minutes."
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 43,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h2 className=\"text-sm font-semibold text-ink mb-2\">Session Configuration</h2>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 44,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"space-y-2 text-sm text-ink-muted\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 45,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex justify-between py-2 border-b border-surface-border\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 47,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-ink font-mono\">15 minutes</span>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 49,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex justify-between py-2 border-b border-surface-border\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 51,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-ink font-mono\">10 minutes</span>"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 53,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex justify-between py-2\">"
+        },
+        {
+          "file": "app/(dashboard)/settings/page.tsx",
+          "line": 55,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-ink font-mono\">bcrypt (12 rounds)</span>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 25,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-between\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 27,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h1 className=\"text-xl font-bold text-ink flex items-center gap-2\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 28,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Users className=\"w-5 h-5 text-accent\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 31,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-muted mt-0.5\">{workers.length} workers</p>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 33,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button onClick={() => setShowCreateModal(true)} className=\"btn-accent flex items-center gap-2 text-sm\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 34,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<UserPlus className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 40,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"relative max-w-md\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 41,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Search className=\"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 47,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-full bg-surface-sunken border border-surface-border rounded-lg pl-10 pr-4 py-2 text-sm text-ink placeholder:text-ink-faint outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 53,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 56,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-5 w-2/3 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 57,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-4 w-1/2 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 58,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"h-3 w-1/3 shimmer rounded\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 63,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-12 text-center\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 64,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Users className=\"w-10 h-10 text-ink-faint mx-auto mb-3\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 65,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-ink-muted\">No workers found</p>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 68,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 84,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-5 hover:border-accent/30 transition-colors group\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 85,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-start justify-between mb-3\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 87,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h3 className=\"font-medium text-ink group-hover:text-accent transition-colors\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 90,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-xs text-ink-faint font-mono\">{worker.userId as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 98,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Radio className=\"w-3 h-3\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 102,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-ink-muted\">{worker.email as string}</p>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 103,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center gap-2 mt-3 text-xs text-ink-faint\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 104,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Shield className=\"w-3 h-3\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 107,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"text-ink-faint\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 113,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"mt-2 inline-block text-2xs text-danger bg-danger-muted px-2 py-0.5 rounded-full\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 144,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 145,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"card p-6 w-full max-w-md animate-scale-in\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 146,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center justify-between mb-6\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 147,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h2 className=\"text-lg font-semibold text-ink\">Create {role === Role.CC ? 'Worker' : 'Commercial'}</h2>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 148,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button onClick={onClose} className=\"p-1 rounded text-ink-faint hover:text-ink\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 149,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<X className=\"w-5 h-5\" />"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 158,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex gap-3 pt-2\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 159,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button type=\"button\" onClick={onClose} className=\"btn-ghost flex-1\">Cancel</button>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 160,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<button type=\"submit\" disabled={createUser.isPending} className=\"btn-accent flex-1 disabled:opacity-50\">"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 165,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm text-danger\">{(createUser.error as Error).message}</p>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 180,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<label className=\"block text-sm font-medium text-ink-muted mb-1\">{label}</label>"
+        },
+        {
+          "file": "app/(dashboard)/workers/page.tsx",
+          "line": 186,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-full bg-surface-sunken border border-surface-border rounded-lg px-4 py-2 text-sm text-ink outline-none focus:border-accent\""
+        },
+        {
+          "file": "app/layout.tsx",
+          "line": 4,
+          "pattern": "css import",
+          "replacement": "Keep only global reset/fonts; migrate component styles into MUI theme/sx",
+          "excerpt": "import \"./globals.css\";"
+        },
+        {
+          "file": "app/page.tsx",
+          "line": 20,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"min-h-screen flex items-center justify-center bg-surface\">"
+        },
+        {
+          "file": "app/page.tsx",
+          "line": 21,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"w-8 h-8 border-2 border-accent/30 border-t-accent rounded-full animate-spin\" />"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 35,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"min-h-screen flex items-center justify-center bg-surface relative overflow-hidden\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 38,
+          "pattern": "style={{...}}",
+          "replacement": "Use MUI sx and promote recurring patterns to theme overrides",
+          "excerpt": "style={{"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 45,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-[0.06]\""
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 46,
+          "pattern": "style={{...}}",
+          "replacement": "Use MUI sx and promote recurring patterns to theme overrides",
+          "excerpt": "style={{ background: 'radial-gradient(circle, var(--accent), transparent 70%)' }}"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 49,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"relative z-10 w-full max-w-md px-6\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 51,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"text-center mb-10\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 52,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"inline-flex items-center gap-3 mb-4\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 53,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Image src=\"/logo.svg\" alt=\"MM Pharma\" width={160} height={48} className=\"h-12 w-auto\" priority />"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 55,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-ink-muted text-sm\">Plateforme de Gestion des Leads</p>"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 61,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<h2 className=\"text-lg font-semibold text-ink mb-1\">Sign in</h2>"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 62,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-ink-faint text-sm\">Enter your credentials to continue</p>"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 66,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"bg-danger-muted border border-danger/20 text-danger text-sm rounded-lg px-4 py-3 animate-fade-in\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 73,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<label htmlFor=\"email\" className=\"block text-sm font-medium text-ink-muted mb-1.5\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 82,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-full bg-surface-sunken border border-surface-border rounded-lg px-4 py-2.5 text-ink placeholder:text-ink-faint outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent\""
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 87,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<label htmlFor=\"password\" className=\"block text-sm font-medium text-ink-muted mb-1.5\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 96,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-full bg-surface-sunken border border-surface-border rounded-lg px-4 py-2.5 text-ink placeholder:text-ink-faint outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent\""
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 105,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"btn-accent w-full py-2.5 disabled:opacity-50 disabled:cursor-not-allowed\""
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 108,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"inline-flex items-center gap-2\">"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 109,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<span className=\"w-4 h-4 border-2 border-ink-inverse/30 border-t-ink-inverse rounded-full animate-spin\" />"
+        },
+        {
+          "file": "app/signin/page.tsx",
+          "line": 118,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-center text-ink-faint text-xs mt-8\">"
+        },
+        {
+          "file": "components/layout/DashboardShell.tsx",
+          "line": 22,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"min-h-screen flex items-center justify-center bg-surface\">"
+        },
+        {
+          "file": "components/layout/DashboardShell.tsx",
+          "line": 23,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"w-8 h-8 border-2 border-accent/30 border-t-accent rounded-full animate-spin\" />"
+        },
+        {
+          "file": "components/layout/DashboardShell.tsx",
+          "line": 29,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"min-h-screen bg-surface\">"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 22,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<header className=\"h-[var(--navbar-height)] bg-surface-raised/80 backdrop-blur-md border-b border-surface-border flex items-center justify-between px-6 sticky top-0 z-30\">"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 27,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center gap-4\">"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 44,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<Radio className=\"w-3.5 h-3.5\" />"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 49,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<CircleOff className=\"w-3.5 h-3.5\" />"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 57,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"flex items-center gap-3\">"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 58,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"text-right\">"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 59,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-sm font-medium text-ink leading-tight\">{user?.name as string}</p>"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 60,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<p className=\"text-2xs text-ink-faint uppercase tracking-wider\">{role}</p>"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 62,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"w-8 h-8 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center\">"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 63,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<User className=\"w-4 h-4 text-accent\" />"
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 70,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"p-2 rounded-lg text-ink-faint hover:text-danger hover:bg-danger-muted transition-colors\""
+        },
+        {
+          "file": "components/layout/Navbar.tsx",
+          "line": 73,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<LogOut className=\"w-4 h-4\" />"
+        },
+        {
+          "file": "components/layout/Sidebar.tsx",
+          "line": 60,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<nav className=\"flex-1 py-4 px-3 space-y-1 overflow-y-auto\">"
+        },
+        {
+          "file": "components/layout/Sidebar.tsx",
+          "line": 82,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"ml-auto w-1.5 h-1.5 rounded-full bg-accent animate-pulse-dot\" />"
+        },
+        {
+          "file": "components/layout/Sidebar.tsx",
+          "line": 90,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "<div className=\"p-3 border-t border-surface-border\">"
+        },
+        {
+          "file": "components/layout/Sidebar.tsx",
+          "line": 93,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "className=\"w-full flex items-center justify-center p-2 rounded-lg text-ink-faint hover:text-ink hover:bg-surface-overlay transition-colors\""
+        },
+        {
+          "file": "components/layout/Sidebar.tsx",
+          "line": 95,
+          "pattern": "utility className styling",
+          "replacement": "Replace with MUI component props/sx/theme tokens",
+          "excerpt": "{collapsed ? <ChevronRight className=\"w-4 h-4\" /> : <ChevronLeft className=\"w-4 h-4\" />}"
+        }
+      ]
+    }
+  },
+  "topFiles": [
+    {
+      "file": "app/(dashboard)/businesses/[id]/page.tsx",
+      "count": 70
+    },
+    {
+      "file": "app/(dashboard)/businesses/page.tsx",
+      "count": 59
+    },
+    {
+      "file": "app/(dashboard)/workers/page.tsx",
+      "count": 56
+    },
+    {
+      "file": "app/(dashboard)/audit/page.tsx",
+      "count": 55
+    },
+    {
+      "file": "app/(dashboard)/commercials/page.tsx",
+      "count": 55
+    },
+    {
+      "file": "app/signin/page.tsx",
+      "count": 30
+    },
+    {
+      "file": "app/(dashboard)/settings/page.tsx",
+      "count": 29
+    },
+    {
+      "file": "app/(dashboard)/performance/page.tsx",
+      "count": 28
+    },
+    {
+      "file": "components/layout/Navbar.tsx",
+      "count": 17
+    },
+    {
+      "file": "components/layout/Sidebar.tsx",
+      "count": 7
+    }
+  ],
+  "effortEstimateMinutes": 503,
+  "effortEstimateHours": 8.4
+}

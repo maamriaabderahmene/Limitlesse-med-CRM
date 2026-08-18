@@ -1,0 +1,42 @@
+# =============================================================================
+# PRODUCTION environment — BizTrack CRM (Vercel)
+# Deployment: https://mmparapharma-erp.vercel.app
+#
+# IMPORTANT: In the Vercel dashboard, set every value below as a LITERAL
+# value. Do NOT use secret references like `@openwa_base_url` unless the
+# secret actually exists in Project → Settings → Secrets.
+# The build failed because OPENWA_BASE_URL referenced a non-existent secret.
+# =============================================================================
+
+# --- Database (Atlas cluster the app actually connects to) ---
+MONGODB_URI=mongodb://biztrackcrmprod_db_user:yTXQA42cXBZCSRo9@ac-92hx68b-shard-00-00.c5jkoum.mongodb.net:27017,ac-92hx68b-shard-00-01.c5jkoum.mongodb.net:27017,ac-92hx68b-shard-00-02.c5jkoum.mongodb.net:27017/biztrack_db?replicaSet=atlas-b38f2b-shard-0&authSource=admin&retryWrites=true&w=majority&ssl=true&appName=Biztrack
+
+# --- Auth / sessions ---
+AUTH_SECRET=kXNxI16oWuD2oLaCGxjQk0fdw52QHG6rJDm2TgVkLuA=
+NEXTAUTH_SECRET=kXNxI16oWuD2oLaCGxjQk0fdw52QHG6rJDm2TgVkLuA=
+NEXTAUTH_URL=https://mmparapharma-erp.vercel.app
+CRON_SECRET=1gH35pda6rRuuRo/ZUG3cz3Elxz8HGbOnxUPHQRLFGM=
+JWT_SECRET=ecFqTeGymN6GPkZSrxfz0NPsUGK7ycG+2q0VQ5jkPGs=
+NEXT_PUBLIC_BASE_URL=https://mmparapharma-erp.vercel.app
+AUTH_TRUST_HOST=true
+
+# --- Push notifications (VAPID) ---
+VAPID_PUBLIC_KEY=BLsxETVIKYt0dzaOErMyAiBXJYA44Ri013pRWCJ3aEd3kXtCKYcvjf3wuyqVYI-f3sx_WsVEpuLUO1krxhJcSOM
+NEXT_PUBLIC_VAPID_PUBLIC_KEY=BLsxETVIKYt0dzaOErMyAiBXJYA44Ri013pRWCJ3aEd3kXtCKYcvjf3wuyqVYI-f3sx_WsVEpuLUO1krxhJcSOM
+VAPID_PRIVATE_KEY=Nj9ZlIQAU_1_p4eFqxCEqlqaDO32qRsirjnU5oMWmkU
+VAPID_EMAIL=admin@mmpharma.dz
+
+# --- OpenWA WhatsApp Integration (LITERAL value, not a secret reference) ---
+OPENWA_BASE_URL=https://whatsapp.mmpharma.dev/api
+OPENWA_API_KEY=owa_k1_c1dd9909bf9eb5b005c0792d695c065cc045397883dc12b186d8249db4f3cff6
+OPENWA_WEBHOOK_SECRET=WwSvQ6XaDO7E5fGexjC9MTvmSK+h9E3cveljmSnLiRY=
+OPENWA_WEBHOOK_URL=https://mmparapharma-erp.vercel.app/api/whatsapp/webhooks
+OPENWA_DEFAULT_DELAY_MS=2000
+OPENWA_BULK_DELAY_MS=2000
+OPENWA_MAX_BULK_SIZE=100
+
+# --- Cloudinary ---
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=zrtlpidg
+NEXT_PUBLIC_CLOUDINARY_API_KEY=394969463292733
+CLOUDINARY_API_SECRET=jYnrcf6Zv0VgfoCcaNSLqkpyoQg
+CLOUDINARY_URL=cloudinary://394969463292733:jYnrcf6Zv0VgfoCcaNSLqkpyoQg@zrtlpidg

@@ -1,0 +1,2834 @@
+BizTrack
+
+CRM
+
+Business Data Management & Lead Treatment Platform
+
+Full-Stack Technical Documentation • v1.0.0 • 2025
+
+PREPARED FOR
+
+Engineering, Product & Operations Teams
+
+TECHNOLOGY STACK
+
+Framework: Next.js 14 (App Router)
+
+Routing: TanStack Router v1
+
+Server State: TanStack Query v5
+
+Client State: Zustand v4
+
+Database: MongoDB 7 + Mongoose 8
+
+Authentication: NextAuth.js v5 (JWT Strategy)
+
+UI Library: Tailwind CSS 3 + shadcn/ui
+
+Data Grid: AG Grid Community Edition
+
+Validation: Zod v3 + React Hook Form v7
+
+Excel I/O: SheetJS (xlsx) + ExcelJS
+
+API Layer: Next.js Route Handlers (REST)
+
+File Upload: Multer / FormData API
+
+1. Project Overview
+
+1.1 Vision & Purpose
+
+BizTrack CRM is an enterprise-grade, multi-tenant business lead
+management platform. It centralises scraped Google Maps business data
+(phone numbers, ratings, addresses, categories) and provides structured
+workflows for Call Centre Operators and Commercial Agents to treat each
+lead — from first contact to conversion — with full audit trail and
+performance tracking.
+
+1.2 Core Business Flow
+
+1.  Admin imports an Excel file of scraped businesses. On upload,
+    selects the target Wilaya (Algerian province).
+
+2.  The system auto-generates a unique Business ID for every record and
+    ingests all fields into MongoDB.
+
+3.  Admin reviews the data grid and selects rows. Opens the Assign
+    pop-up to distribute records to a Call Centre worker or Commercial
+    agent.
+
+4.  Workers log in, press the 'Present' button in the navbar to open
+    their session.
+
+5.  A Call Centre worker opens the mandatory Call Pop-up to log every
+    call attempt — including outcome, reason, notes, and lead score
+    1–10.
+
+6.  After 24 hours a treated record disappears from the worker's
+    dashboard but stays forever in the Admin panel.
+
+7.  Admins access full audit logs, filter by any parameter, and view
+    performance analytics per worker per session.
+
+1.3 Role Matrix
+
+  -------------------------------------------------------------------------------------------
+  Role            Code    Data Visibility  Assign   Import/Export   User         Analytics
+                                                                    Management   
+  --------------- ------- ---------------- -------- --------------- ------------ ------------
+  Administrator   ADMIN   All records      ✓        ✓               ✓            Full
+                          forever                                                
+
+  Call Centre     CC      Assigned only ·  ✗        ✗               ✗            Own
+  Operator                disappears after                                       
+                          24h treated                                            
+
+  Commercial      COM     Assigned ·       ✗        ✗               ✗            Own
+  Agent                   remains forever                                        
+  -------------------------------------------------------------------------------------------
+
+1.4 Wilaya System
+
+Algeria has 58 administrative provinces (wilayas). Every business record
+is linked to a wilaya at import time. This enables geographic filtering,
+assignment scoping, and regional performance reporting. The wilaya field
+is mandatory on import.
+
+  -----------------------------------------------------------------------
+  Wilaya Code Wilaya Name            Notes
+  ----------- ---------------------- ------------------------------------
+  01          Adrar                  South-west
+
+  16          Alger                  Capital — primary dataset
+                                     (alger-data.xlsx)
+
+  31          Oran                   West coast hub
+
+  25          Constantine            East hub
+
+  ...         ...                    All 58 wilayas supported
+  -----------------------------------------------------------------------
+
+2. Excel Import Data Schema
+
+2.1 Source File Analysis (alger-data.xlsx)
+
+The imported Excel file contains 1,118 scraped business records from
+Google Maps for the Algiers region. The following columns are present:
+
+  -----------------------------------------------------------------------------------
+  Excel Column     Field Name        Type       Notes
+  ---------------- ----------------- ---------- -------------------------------------
+  title            businessName      String     Business display name — required
+
+  totalScore       googleRating      Number     1.0 – 5.0 star rating
+
+  reviewsCount     reviewCount       Integer    Total Google review count
+
+  street           streetAddress     String     Street-level address
+
+  city             district          String     Sub-city district (Bab El Oued,
+                                                Hydra…)
+
+  state            state             String     Usually empty for Algeria
+
+  countryCode      countryCode       String     Always 'DZ'
+
+  website          website           String     Optional business website URL
+
+  phone            phoneNumber       String     Primary contact — required for import
+
+  categories/0–9   categories        String[]   Up to 10 Google Maps categories
+
+  url              googleMapsUrl     String     Direct Google Maps link
+
+  categoryName     primaryCategory   String     Main category label
+  -----------------------------------------------------------------------------------
+
+2.2 Sample Categories from Dataset
+
+The dataset contains medical, commercial, and service businesses. Sample
+categories include:
+
+-   Centre hospitalier universitaire, Hôpital gouvernemental, Hôpital
+
+-   Cabinet dentaire, Dentiste, Orthodontiste, Prosthodontiste
+
+-   Clinique ophtalmologique, Ophtalmologiste
+
+-   Clinique, Clinique chirurgicale, Clinique spécialisée
+
+-   Société d'import-export, Cabinet médical, Kinésithérapeute
+
+-   Centre de dialyse, Centre de traitement du cancer
+
+2.3 Sample Districts (city field)
+
+Detected districts in the Alger dataset: Bab El Oued, Sidi M'Hamed, El
+Biar, Oued Koriche, Casbah, Bouzareah, Alger Centre, Dely Ibrahim, Ben
+Aknoun, Hydra, El Madania, Belouizdad, Bir Mourad Raïs, Kouba, El
+Mouradia, Bologhine, Hussein Dey, Ouled Fayet, and 25+ more.
+
+2.4 Import Validation Rules
+
+  -----------------------------------------------------------------------
+  Rule                   Behaviour
+  ---------------------- ------------------------------------------------
+  phoneNumber missing    Row is skipped; error logged in import report
+
+  businessName missing   Row is skipped; error logged
+
+  Duplicate phone (same  Row rejected; duplicate flag shown in import
+  wilaya)                report
+
+  Duplicate phone        Allowed — separate records
+  (different wilaya)     
+
+  googleRating out of    Clamped to 1.0–5.0; warning logged
+  range                  
+
+  categories overflow    First 10 kept; rest discarded
+
+  Wilaya not selected    Import blocked — modal forces selection before
+                         upload
+  -----------------------------------------------------------------------
+
+3. MongoDB Database Schema
+
+3.1 Database Architecture
+
+BizTrack uses a single MongoDB database (biztrack_db) with 7
+collections. All documents use auto-generated MongoDB ObjectIds. A
+separate human-readable BIZ-XXXXXXXX ID is assigned to each business for
+display in the data grid.
+
+  ------------------------------------------------------------------------
+  Collection       Purpose                            Est. Document Size
+  ---------------- ---------------------------------- --------------------
+  users            All platform users (admin, CC,     ~1 KB
+                   commercial)                        
+
+  businesses       Imported business/lead records     ~2 KB
+
+  callLogs         Individual call attempt records    ~1.5 KB
+
+  comments         Text comments on a business        ~0.5 KB
+
+  notes            Sticky notes per business          ~0.5 KB
+
+  assignments      Assignment records linking         ~0.5 KB
+                   businesses → users                 
+
+  auditLogs        Full system audit trail of every   ~1 KB
+                   action                             
+
+  sessions         Worker presence sessions           ~0.5 KB
+
+  importBatches    Metadata per Excel import batch    ~1 KB
+  ------------------------------------------------------------------------
+
+3.2 users Collection
+
+  // Collection: users
+
+  {
+
+  _id: ObjectId,
+
+  userId: String, // USR-XXXXXXXX (auto-generated display ID)
+
+  username: String, // unique, lowercase, no spaces
+
+  email: String, // unique, validated
+
+  password: String, // bcrypt hash (rounds: 12)
+
+  fullName: String,
+
+  role: 'ADMIN' | 'CC' | 'COMMERCIAL',
+
+  isActive: Boolean, // soft-disable without delete
+
+  avatar: String, // optional URL
+
+  wilayaScope: [String], // wilayas this worker can see ([] = all for
+  admin)
+
+  createdBy: ObjectId, // ref: users (admin who created)
+
+  createdAt: Date,
+
+  updatedAt: Date,
+
+  lastLoginAt: Date,
+
+  lastActionAt: Date, // used for auto-absent after 10 min
+
+  isPresent: Boolean, // live presence flag
+
+  currentSessionId: ObjectId | null
+
+  }
+
+3.3 businesses Collection
+
+  // Collection: businesses — core lead record
+
+  {
+
+  _id: ObjectId,
+
+  bizId: String, // BIZ-XXXXXXXX (display ID, unique)
+
+  businessName: String, // required
+
+  phoneNumber: String, // required, unique per wilaya
+
+  alternatePhone: String,
+
+  streetAddress: String,
+
+  district: String, // city sub-area
+
+  wilayaCode: String, // '16' for Alger
+
+  wilayaName: String, // 'Alger'
+
+  countryCode: String, // 'DZ'
+
+  website: String,
+
+  googleMapsUrl: String,
+
+  googleRating: Number, // 1.0–5.0
+
+  reviewCount: Number,
+
+  primaryCategory: String,
+
+  categories: [String], // up to 10
+
+  importBatchId: ObjectId, // ref: importBatches
+
+  status: 'UNTREATED' | 'IN_PROGRESS' | 'TREATED' | 'ARCHIVED',
+
+  treatmentStatus: {
+
+  didRespond: Boolean | null,
+
+  noResponseReason: 'OUT_OF_COVERAGE' | 'NOT_RESPONDING' | 'HUNG_UP' |
+  'OTHER' | null,
+
+  businessExistence: 'EXISTS' | 'WRONG_NUMBER' | 'WRONG_BUSINESS' |
+  null,
+
+  activityMatch: 'SAME_ACTIVITY' | 'OTHER_ACTIVITY' | null,
+
+  interest: 'INTERESTED' | 'NOT_INTERESTED' | null,
+
+  leadScore: Number | null, // 1–10
+
+  lastCallNote: String,
+
+  },
+
+  assignedTo: ObjectId | null, // ref: users (current assignee)
+
+  assignedRole: 'CC' | 'COMMERCIAL' | null,
+
+  assignedAt: Date | null,
+
+  assignedBy: ObjectId | null, // ref: users (admin)
+
+  createdAt: Date,
+
+  updatedAt: Date,
+
+  treatedAt: Date | null,
+
+  treatedBy: ObjectId | null,
+
+  }
+
+3.4 callLogs Collection
+
+  // Collection: callLogs — one document per call attempt
+
+  {
+
+  _id: ObjectId,
+
+  callId: String, // CALL-XXXXXXXX
+
+  businessId: ObjectId, // ref: businesses
+
+  bizId: String, // denormalised for fast display
+
+  calledBy: ObjectId, // ref: users
+
+  calledByName: String, // denormalised
+
+  sessionId: ObjectId, // ref: sessions
+
+  callTimestamp: Date,
+
+  duration: Number, // seconds (optional, future)
+
+  outcome: {
+
+  didRespond: Boolean,
+
+  noResponseReason: 'OUT_OF_COVERAGE' | 'NOT_RESPONDING' | 'HUNG_UP' |
+  'OTHER' | null,
+
+  otherReasonNote: String,
+
+  businessExistence:'EXISTS' | 'WRONG_NUMBER' | 'WRONG_BUSINESS' | null,
+
+  wrongNote: String, // if WRONG_NUMBER or WRONG_BUSINESS
+
+  activityMatch: 'SAME_ACTIVITY' | 'OTHER_ACTIVITY' | null,
+
+  activityNote: String,
+
+  interest: 'INTERESTED' | 'NOT_INTERESTED' | null,
+
+  leadScore: Number, // 1–10
+
+  note: String, // general call note
+
+  },
+
+  createdAt: Date,
+
+  }
+
+3.5 comments Collection
+
+  // Collection: comments
+
+  {
+
+  _id: ObjectId,
+
+  businessId: ObjectId, // ref: businesses
+
+  authorId: ObjectId, // ref: users
+
+  authorName: String, // denormalised
+
+  authorRole: String,
+
+  text: String, // max 2000 chars
+
+  createdAt: Date,
+
+  updatedAt: Date,
+
+  isEdited: Boolean,
+
+  }
+
+3.6 notes Collection
+
+  // Collection: notes — sticky notes per business
+
+  {
+
+  _id: ObjectId,
+
+  businessId: ObjectId,
+
+  authorId: ObjectId,
+
+  authorName: String,
+
+  title: String,
+
+  body: String,
+
+  color: String, // hex colour for note card UI
+
+  createdAt: Date,
+
+  updatedAt: Date,
+
+  }
+
+3.7 assignments Collection
+
+  // Collection: assignments — history of all assignments
+
+  {
+
+  _id: ObjectId,
+
+  businessIds: [ObjectId], // batch
+
+  assignedTo: ObjectId, // ref: users
+
+  assignedRole: 'CC' | 'COMMERCIAL',
+
+  assignedBy: ObjectId, // admin
+
+  assignedAt: Date,
+
+  note: String,
+
+  }
+
+3.8 sessions Collection
+
+  // Collection: sessions — worker presence sessions
+
+  {
+
+  _id: ObjectId,
+
+  userId: ObjectId,
+
+  userFullName: String,
+
+  userRole: String,
+
+  startedAt: Date,
+
+  endedAt: Date | null,
+
+  autoEnded: Boolean, // true if ended by 10-min inactivity
+
+  callsLogged: Number, // counter updated in real time
+
+  recordsTreated:[ObjectId], // businesses treated this session
+
+  }
+
+3.9 auditLogs Collection
+
+  // Collection: auditLogs — immutable trail of every action
+
+  {
+
+  _id: ObjectId,
+
+  actorId: ObjectId, // who did it
+
+  actorName: String,
+
+  actorRole: String,
+
+  action: String, // 'IMPORT' | 'ASSIGN' | 'CALL_LOG' | 'COMMENT'
+
+  // | 'NOTE_CREATE' | 'USER_CREATE' | 'EXPORT'
+
+  // | 'SESSION_START' | 'SESSION_END' | 'LOGIN'
+
+  targetType: String, // 'BUSINESS' | 'USER' | 'IMPORT_BATCH' …
+
+  targetId: ObjectId,
+
+  targetRef: String, // human-readable e.g. 'BIZ-00000042'
+
+  payload: Object, // before/after snapshot (select fields)
+
+  ip: String,
+
+  userAgent: String,
+
+  createdAt: Date,
+
+  }
+
+3.10 importBatches Collection
+
+  // Collection: importBatches
+
+  {
+
+  _id: ObjectId,
+
+  batchId: String, // BATCH-XXXXXXXX
+
+  fileName: String,
+
+  importedBy: ObjectId,
+
+  importedAt: Date,
+
+  wilayaCode: String,
+
+  wilayaName: String,
+
+  totalRows: Number,
+
+  imported: Number,
+
+  skipped: Number,
+
+  duplicates: Number,
+
+  errors: [{ row: Number, reason: String }],
+
+  }
+
+3.11 MongoDB Indexes
+
+  ------------------------------------------------------------------------
+  Collection    Index               Type        Reason
+  ------------- ------------------- ----------- --------------------------
+  businesses    phoneNumber +       Compound    Prevent duplicates per
+                wilayaCode          Unique      wilaya
+
+  businesses    bizId               Unique      Fast ID lookup
+
+  businesses    assignedTo          Single      Worker dashboard queries
+
+  businesses    status + wilayaCode Compound    Filtered grid queries
+
+  businesses    businessName        Text        Full-text search
+                (text) +                        
+                phoneNumber (text)              
+
+  callLogs      businessId +        Compound    Timeline queries
+                callTimestamp                   
+
+  callLogs      calledBy +          Compound    Session call counts
+                sessionId                       
+
+  auditLogs     actorId + createdAt Compound    User activity timeline
+
+  auditLogs     targetId            Single      Record audit trail
+
+  sessions      userId + startedAt  Compound    Presence queries
+  ------------------------------------------------------------------------
+
+4. API Routes Reference
+
+4.1 Route Architecture
+
+All API routes are Next.js Route Handlers located under app/api/.
+Authentication is enforced via NextAuth.js middleware. Role-based access
+is checked per endpoint. All responses follow a unified envelope format:
+
+  // Unified API response envelope
+
+  { "success": true, "data": { ... }, "meta": { "page": 1, "total": 100
+  } }
+
+  { "success": false, "error": { "code": "VALIDATION_ERROR", "message":
+  "...", "fields": {} } }
+
+4.2 Authentication Routes
+
+  ----------------------------------------------------------------------------
+  Method   Endpoint              Auth     Description
+  -------- --------------------- -------- ------------------------------------
+  POST     /api/auth/signin      Public   NextAuth credential sign-in
+
+  POST     /api/auth/signout     Any      Destroy session
+
+  GET      /api/auth/me          Any      Get current user profile
+
+  PATCH    /api/auth/me          Any      Update own profile / password
+
+  POST     /api/auth/presence    CC / COM Toggle present/absent
+  ----------------------------------------------------------------------------
+
+4.3 User Management Routes
+
+  -----------------------------------------------------------------------------------
+  Method   Endpoint                      Auth    Description
+  -------- ----------------------------- ------- ------------------------------------
+  GET      /api/users                    ADMIN   List all users (filterable by role,
+                                                 wilaya)
+
+  POST     /api/users                    ADMIN   Create new CC or Commercial user
+
+  GET      /api/users/[id]               ADMIN   Get single user detail + stats
+
+  PATCH    /api/users/[id]               ADMIN   Update user info / activate /
+                                                 deactivate
+
+  DELETE   /api/users/[id]               ADMIN   Soft-delete (sets isActive=false)
+
+  GET      /api/users/[id]/sessions      ADMIN   List user's work sessions
+
+  GET      /api/users/[id]/performance   ADMIN   Performance stats by date range
+
+  GET      /api/users/cc                 ADMIN   List only Call Centre workers
+
+  GET      /api/users/commercials        ADMIN   List only Commercial agents
+  -----------------------------------------------------------------------------------
+
+4.4 Business / Lead Routes
+
+  -------------------------------------------------------------------------------------
+  Method   Endpoint                        Auth    Description
+  -------- ------------------------------- ------- ------------------------------------
+  GET      /api/businesses                 ADMIN / Paginated, filtered, sorted list
+                                           CC /    
+                                           COM     
+
+  GET      /api/businesses/[id]            Any     Single business full detail
+
+  PATCH    /api/businesses/[id]            ADMIN   Update business metadata
+
+  DELETE   /api/businesses/[id]            ADMIN   Soft-archive record
+
+  GET      /api/businesses/[id]/callLogs   Any     All call logs for business
+
+  GET      /api/businesses/[id]/comments   Any     All comments for business
+
+  GET      /api/businesses/[id]/notes      Any     All notes for business
+
+  GET      /api/businesses/[id]/timeline   Any     Combined chronological timeline
+
+  GET      /api/businesses/treated         ADMIN   Treated records view
+
+  GET      /api/businesses/untreated       ADMIN / Untreated records view
+                                           CC      
+  -------------------------------------------------------------------------------------
+
+4.5 Import & Export Routes
+
+  --------------------------------------------------------------------------------
+  Method   Endpoint                   Auth    Description
+  -------- -------------------------- ------- ------------------------------------
+  POST     /api/import                ADMIN   Upload Excel file; body: FormData
+                                              (file + wilayaCode)
+
+  GET      /api/import/batches        ADMIN   List all import batches
+
+  GET      /api/import/batches/[id]   ADMIN   Single batch detail + error log
+
+  GET      /api/export                ADMIN   Export filtered data as Excel
+
+  GET      /api/export/template       ADMIN   Download import template .xlsx
+  --------------------------------------------------------------------------------
+
+4.6 Assignment Routes
+
+  -----------------------------------------------------------------------------
+  Method   Endpoint                Auth    Description
+  -------- ----------------------- ------- ------------------------------------
+  POST     /api/assignments        ADMIN   Bulk assign selected businessIds to
+                                           a user
+
+  GET      /api/assignments        ADMIN   List all assignment records
+
+  GET      /api/assignments/[id]   ADMIN   Single assignment detail
+  -----------------------------------------------------------------------------
+
+4.7 Call Log Routes
+
+  ---------------------------------------------------------------------------
+  Method   Endpoint              Auth    Description
+  -------- --------------------- ------- ------------------------------------
+  POST     /api/callLogs         CC /    Create call log (mandatory on each
+                                 COM     call)
+
+  GET      /api/callLogs         ADMIN   List all call logs (filterable)
+
+  GET      /api/callLogs/[id]    Any     Single call log detail
+  ---------------------------------------------------------------------------
+
+4.8 Comment & Note Routes
+
+  ---------------------------------------------------------------------------
+  Method   Endpoint              Auth    Description
+  -------- --------------------- ------- ------------------------------------
+  POST     /api/comments         CC /    Add comment to a business
+                                 COM     
+
+  PATCH    /api/comments/[id]    Owner   Edit own comment
+
+  DELETE   /api/comments/[id]    Owner / Delete comment
+                                 ADMIN   
+
+  POST     /api/notes            CC /    Add sticky note to a business
+                                 COM     
+
+  PATCH    /api/notes/[id]       Owner   Edit note
+
+  DELETE   /api/notes/[id]       Owner / Delete note
+                                 ADMIN   
+  ---------------------------------------------------------------------------
+
+4.9 Analytics & Sessions
+
+  ----------------------------------------------------------------------------------
+  Method   Endpoint                     Auth    Description
+  -------- ---------------------------- ------- ------------------------------------
+  GET      /api/sessions                ADMIN   List all sessions (filter: userId,
+                                                date)
+
+  GET      /api/sessions/[id]           ADMIN   Session detail with treated records
+
+  GET      /api/analytics/dashboard     ADMIN   Admin KPI summary cards
+
+  GET      /api/analytics/worker/[id]   ADMIN   Worker performance detail
+
+  GET      /api/audit                   ADMIN   Audit log (paginated, filterable)
+  ----------------------------------------------------------------------------------
+
+4.10 Query Parameters for /api/businesses
+
+  -----------------------------------------------------------------------------------
+  Parameter         Type       Example        Description
+  ----------------- ---------- -------------- ---------------------------------------
+  page              integer    1              Page number (default 1)
+
+  limit             integer    25             Records per page: 10 | 25 | 50
+
+  search            string     'CHU'          Search businessName or phoneNumber
+
+  status            string     'UNTREATED'    Filter by treatment status
+
+  wilayaCode        string     '16'           Filter by wilaya
+
+  primaryCategory   string     'Hôpital'      Filter by category
+
+  district          string     'Hydra'        Filter by district
+
+  assignedTo        ObjectId   '...'          Filter by assigned worker
+
+  minRating         number     3.5            Min Google rating
+
+  maxRating         number     5.0            Max Google rating
+
+  interest          string     'INTERESTED'   Filter by interest outcome
+
+  leadScoreMin      integer    7              Min lead score filter
+
+  leadScoreMax      integer    10             Max lead score filter
+
+  didRespond        boolean    true           Filter responded calls
+
+  sortBy            string     'createdAt'    Sort field
+
+  sortDir           string     'desc'         asc | desc
+
+  dateFrom          ISO date   '2024-01-01'   Import date range start
+
+  dateTo            ISO date   '2024-12-31'   Import date range end
+  -----------------------------------------------------------------------------------
+
+5. Backend Implementation
+
+5.1 Project File Structure
+
+  // Next.js 14 App Router project layout
+
+  biztrack/
+
+  ├── app/
+
+  │ ├── (auth)/
+
+  │ │ └── signin/ # Sign-in page
+
+  │ ├── (dashboard)/
+
+  │ │ ├── layout.tsx # Navbar + Sidebar shell
+
+  │ │ ├── page.tsx # Admin overview redirect
+
+  │ │ ├── businesses/
+
+  │ │ │ ├── page.tsx # Businesses data grid
+
+  │ │ │ └── [id]/
+
+  │ │ │ └── page.tsx # Single business detail
+
+  │ │ ├── treated/ # Treated data grid
+
+  │ │ ├── untreated/ # Untreated data grid
+
+  │ │ ├── workers/ # CC workers list
+
+  │ │ │ └── [id]/page.tsx # Worker detail + sessions
+
+  │ │ ├── commercials/ # Commercial agents list
+
+  │ │ │ └── [id]/page.tsx # Commercial detail
+
+  │ │ ├── performance/ # Performance dashboard
+
+  │ │ ├── audit/ # Audit log viewer
+
+  │ │ └── settings/ # Settings + profile
+
+  │ └── api/ # All Route Handlers
+
+  │ ├── auth/[...nextauth]/
+
+  │ ├── businesses/[id]/
+
+  │ ├── users/[id]/
+
+  │ ├── import/
+
+  │ ├── export/
+
+  │ ├── callLogs/
+
+  │ ├── assignments/
+
+  │ ├── comments/
+
+  │ ├── notes/
+
+  │ ├── sessions/
+
+  │ └── analytics/
+
+  ├── components/
+
+  │ ├── atoms/ # Buttons, inputs, badges, avatars
+
+  │ ├── molecules/ # Search bars, filter chips, stat cards
+
+  │ ├── organisms/ # DataGrid, Navbar, Sidebar, Modals
+
+  │ └── templates/ # Page layout wrappers
+
+  ├── lib/
+
+  │ ├── db.ts # Mongoose connection
+
+  │ ├── auth.ts # NextAuth config
+
+  │ ├── validators/ # Zod schemas
+
+  │ └── utils/ # ID gen, formatters
+
+  ├── models/ # Mongoose models
+
+  ├── hooks/ # TanStack Query hooks
+
+  ├── store/ # Zustand stores
+
+  └── middleware.ts # Auth + role guard
+
+5.2 Database Connection (lib/db.ts)
+
+  // lib/db.ts — singleton Mongoose connection
+
+  import mongoose from 'mongoose';
+
+  declare global { var mongoose: { conn: any; promise: any } | undefined
+  }
+
+  const MONGODB_URI = process.env.MONGODB_URI!;
+
+  let cached = global.mongoose ?? { conn: null, promise: null };
+
+  export async function connectDB() {
+
+  if (cached.conn) return cached.conn;
+
+  cached.promise ??= mongoose.connect(MONGODB_URI, {
+
+  bufferCommands: false,
+
+  dbName: 'biztrack_db',
+
+  });
+
+  cached.conn = await cached.promise;
+
+  return cached.conn;
+
+  }
+
+5.3 Auth Middleware (middleware.ts)
+
+  // middleware.ts — protect all dashboard routes
+
+  import { auth } from '@/lib/auth';
+
+  import { NextResponse } from 'next/server';
+
+  export default auth((req) => {
+
+  const { pathname } = req.nextUrl;
+
+  const isAuth = !!req.auth;
+
+  const isDashboard = pathname.startsWith('/businesses') ||
+
+  pathname.startsWith('/workers') ||
+
+  pathname.startsWith('/commercials');
+
+  if (isDashboard && !isAuth)
+
+  return NextResponse.redirect(new URL('/signin', req.url));
+
+  // Admin-only guard
+
+  const adminPaths = ['/workers', '/commercials', '/audit', '/import'];
+
+  if (adminPaths.some(p => pathname.startsWith(p)))
+
+  if (req.auth?.user?.role !== 'ADMIN')
+
+  return NextResponse.redirect(new URL('/businesses', req.url));
+
+  });
+
+5.4 ID Generation Utility
+
+  // lib/utils/idGen.ts
+
+  import { customAlphabet } from 'nanoid';
+
+  const alpha = customAlphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  8);
+
+  export const genBizId = () => `BIZ-${alpha()}`;
+
+  export const genUserId = () => `USR-${alpha()}`;
+
+  export const genCallId = () => `CALL-${alpha()}`;
+
+  export const genBatchId = () => `BATCH-${alpha()}`;
+
+5.5 Excel Import Logic
+
+  // app/api/import/route.ts
+
+  export async function POST(req: Request) {
+
+  await connectDB();
+
+  const session = await auth();
+
+  if (session?.user?.role !== 'ADMIN') return unauthorized();
+
+  const formData = await req.formData();
+
+  const file = formData.get('file') as File;
+
+  const wilayaCode = formData.get('wilayaCode') as string;
+
+  if (!file || !wilayaCode) return badRequest('File and wilayaCode
+  required');
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  const wb = XLSX.read(buffer, { type: 'buffer' });
+
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+
+  const batch = await ImportBatch.create({ ...batchMeta, wilayaCode });
+
+  const results = { imported:0, skipped:0, duplicates:0, errors:[] };
+
+  for (const [idx, row] of rows.entries()) {
+
+  const parsed = BusinessImportSchema.safeParse(mapExcelRow(row));
+
+  if (!parsed.success) { results.errors.push({row:idx+2,...}); continue;
+  }
+
+  const exists = await Business.findOne({
+
+  phoneNumber: parsed.data.phoneNumber, wilayaCode });
+
+  if (exists) { results.duplicates++; continue; }
+
+  await Business.create({ ...parsed.data, bizId: genBizId(),
+
+  importBatchId: batch._id, wilayaCode });
+
+  results.imported++;
+
+  }
+
+  await batch.updateOne({ ...results });
+
+  await AuditLog.create({ action:'IMPORT', payload:results, ... });
+
+  return ok({ batchId: batch.batchId, ...results });
+
+  }
+
+5.6 Presence & Auto-Absent System
+
+When a worker presses 'Present' in the navbar, a session document is
+created and isPresent is set to true. A background job (Next.js cron
+route or Vercel Cron) runs every 2 minutes and sets any worker's
+isPresent=false if lastActionAt is older than 10 minutes, ending their
+session automatically.
+
+  // app/api/auth/presence/route.ts
+
+  export async function POST(req: Request) {
+
+  const { action } = await req.json(); // 'CLOCK_IN' | 'CLOCK_OUT'
+
+  const userId = session.user.id;
+
+  if (action === 'CLOCK_IN') {
+
+  const s = await Session.create({ userId, startedAt: new Date() });
+
+  await User.findByIdAndUpdate(userId,
+
+  { isPresent:true, currentSessionId:s._id, lastActionAt:new Date() });
+
+  } else {
+
+  await Session.findByIdAndUpdate(currentSessionId,
+
+  { endedAt:new Date(), autoEnded:false });
+
+  await User.findByIdAndUpdate(userId,
+
+  { isPresent:false, currentSessionId:null });
+
+  }
+
+  }
+
+5.7 Audit Log Middleware
+
+Every mutating API handler calls createAuditLog() before returning. This
+is extracted into a reusable server-side utility:
+
+  // lib/audit.ts
+
+  export async function createAuditLog(params: AuditParams) {
+
+  await AuditLog.create({
+
+  actorId: params.actor._id,
+
+  actorName: params.actor.fullName,
+
+  actorRole: params.actor.role,
+
+  action: params.action,
+
+  targetType:params.targetType,
+
+  targetId: params.targetId,
+
+  targetRef: params.targetRef,
+
+  payload: params.payload,
+
+  ip: params.ip,
+
+  createdAt: new Date(),
+
+  });
+
+  }
+
+5.8 Zod Validation Schemas
+
+  // lib/validators/business.ts
+
+  export const BusinessImportSchema = z.object({
+
+  businessName: z.string().min(1),
+
+  phoneNumber: z.string().min(8).max(20),
+
+  streetAddress: z.string().optional(),
+
+  district: z.string().optional(),
+
+  website: z.string().url().optional().or(z.literal('')),
+
+  googleRating: z.number().min(1).max(5).optional(),
+
+  reviewCount: z.number().int().min(0).optional(),
+
+  primaryCategory: z.string().optional(),
+
+  categories: z.array(z.string()).max(10).optional(),
+
+  googleMapsUrl: z.string().url().optional(),
+
+  });
+
+  // lib/validators/callLog.ts
+
+  export const CallLogSchema = z.object({
+
+  businessId: z.string(),
+
+  didRespond: z.boolean(),
+
+  noResponseReason:
+  z.enum(['OUT_OF_COVERAGE','NOT_RESPONDING','HUNG_UP','OTHER']).optional(),
+
+  otherReasonNote: z.string().max(500).optional(),
+
+  businessExistence:z.enum(['EXISTS','WRONG_NUMBER','WRONG_BUSINESS']).optional(),
+
+  wrongNote: z.string().max(500).optional(),
+
+  activityMatch: z.enum(['SAME_ACTIVITY','OTHER_ACTIVITY']).optional(),
+
+  activityNote: z.string().max(500).optional(),
+
+  interest: z.enum(['INTERESTED','NOT_INTERESTED']).optional(),
+
+  leadScore: z.number().int().min(1).max(10).optional(),
+
+  note: z.string().max(2000).optional(),
+
+  }).superRefine((data, ctx) => {
+
+  if (!data.didRespond && !data.noResponseReason)
+
+  ctx.addIssue({ code:'custom', message:'noResponseReason required' });
+
+  if (data.didRespond && !data.businessExistence)
+
+  ctx.addIssue({ code:'custom', message:'businessExistence required' });
+
+  });
+
+6. Call Pop-up State Machine
+
+6.1 Overview
+
+When a Call Centre worker or Commercial agent initiates a call, a
+mandatory modal/drawer appears. The worker CANNOT dismiss or close this
+modal until the form is fully and validly completed. This enforces 100%
+call logging compliance.
+
+6.2 Decision Tree
+
+  ------------------------------------------------------------------------
+  Step   Question         Options            Next Step
+  ------ ---------------- ------------------ -----------------------------
+  1      Did the client   Yes / No           If No → Step 2a. If Yes →
+         respond?                            Step 2b
+
+  2a     No response      Out of Coverage /  If Other → free text. → Step
+         reason           Not Responding /   4 (score optional)
+                          Hung Up / Other    
+
+  2b     Business         Exists / Wrong     If Wrong → free text note. →
+         existence?       Number / Wrong     Step 4
+                          Business           
+
+  3      Same activity?   Same Activity /    If Same → Step 3b. If Other →
+                          Other Activity     note. → Step 4
+
+  3b     Interest level?  Interested / Not   → Step 4
+                          Interested         
+
+  4      Lead Score       Slider / buttons   Required when business Exists
+                          1–10               
+
+  5      General Note     Text area          → Submit
+                          (optional)         
+  ------------------------------------------------------------------------
+
+6.3 Validation Rules per Step
+
+-   Step 1 — didRespond is always required.
+
+-   Step 2a — noResponseReason is required when didRespond=false. If
+    'Other' then otherReasonNote min 10 chars.
+
+-   Step 2b — businessExistence required when didRespond=true. If
+    WRONG_* then wrongNote min 10 chars.
+
+-   Step 3 — activityMatch required only when
+    businessExistence='EXISTS'.
+
+-   Step 3b — interest required only when activityMatch='SAME_ACTIVITY'.
+
+-   Step 4 — leadScore (1–10) required when businessExistence='EXISTS'.
+
+-   Submit button is disabled until all required fields for the current
+    path pass Zod validation.
+
+6.4 React Component State
+
+  // components/organisms/CallPopup/useCallPopup.ts
+
+  type CallFormState = {
+
+  step: number; // 1–5
+
+  didRespond: boolean | null;
+
+  noResponseReason: string | null;
+
+  otherReasonNote: string;
+
+  businessExistence: string | null;
+
+  wrongNote: string;
+
+  activityMatch: string | null;
+
+  activityNote: string;
+
+  interest: string | null;
+
+  leadScore: number | null;
+
+  note: string;
+
+  isSubmitting: boolean;
+
+  canClose: false; // always false until submitted
+
+  }
+
+  ⚠ IMPORTANT: The modal renders inside a React Portal with backdrop
+  pointer-events: none on the page behind it. The close (X) button is
+  hidden entirely — it only appears after successful submission to let
+  the user dismiss the success confirmation.
+
+6.5 Effects on Business Record
+
+On successful call log submission, the following cascade occurs
+server-side:
+
+8.  callLogs document inserted.
+
+9.  businesses.treatmentStatus updated with latest call outcomes.
+
+10. businesses.status updated: if responded + exists → 'IN_PROGRESS'; if
+    not responding for 3+ attempts → stays 'IN_PROGRESS'.
+
+11. sessions.callsLogged incremented.
+
+12. sessions.recordsTreated updated (add bizId if not already included).
+
+13. users.lastActionAt updated (resets 10-min inactivity timer).
+
+14. auditLogs entry created with full payload snapshot.
+
+15. 24-hour disappear timer starts if business.status moves to
+    'TREATED'.
+
+7. Design System
+
+7.1 Design Principles
+
+-   Data-dense but breathable — enterprise users read hundreds of rows;
+    whitespace aids scanability.
+
+-   Mobile-first responsive — usable on phones in the field (commercial
+    agents), optimised for desktop.
+
+-   Consistent spacing — 4px base grid. Every margin/padding is a
+    multiple of 4.
+
+-   Accessible — WCAG AA contrast, keyboard navigation, ARIA labels on
+    all interactive elements.
+
+-   Atomic architecture — atoms → molecules → organisms → templates.
+    Every UI piece is reusable.
+
+7.2 Colour Tokens
+
+  ------------------------------------------------------------------------------
+  Token                   Hex         Usage
+  ----------------------- ----------- ------------------------------------------
+  --color-primary-900     #0F2044     Page headers, sidebar background
+
+  --color-primary-700     #1D4ED8     Primary buttons, active nav items
+
+  --color-primary-500     #3B82F6     Links, focus rings, highlights
+
+  --color-primary-100     #DBEAFE     Selected row highlight, light badges
+
+  --color-teal-600        #0D9488     Secondary actions, CC role badge
+
+  --color-success         #15803D     Success states, treated badge
+
+  --color-warning         #B45309     Warning states, in-progress badge
+
+  --color-danger          #B91C1C     Error states, critical alerts
+
+  --color-gray-900        #111827     Body text
+
+  --color-gray-500        #6B7280     Secondary text, placeholders
+
+  --color-gray-100        #F3F4F6     Table alt row, input background
+
+  --color-white           #FFFFFF     Card backgrounds, modal backgrounds
+
+  --color-sidebar-bg      #0F2044     Sidebar
+
+  --color-sidebar-hover   #1D4ED820   Sidebar item hover
+  ------------------------------------------------------------------------------
+
+7.3 Typography Scale
+
+  ---------------------------------------------------------------------------
+  Token         Size    Weight   Line Height Usage
+  ------------- ------- -------- ----------- --------------------------------
+  --text-xs     11px    400      1.4         Badge text, table meta
+
+  --text-sm     13px    400      1.5         Table cell content, captions
+
+  --text-base   15px    400      1.6         Body, form labels
+
+  --text-md     17px    500      1.5         Sub-headings, card titles
+
+  --text-lg     20px    600      1.4         Section titles
+
+  --text-xl     24px    700      1.3         Page titles
+
+  --text-2xl    32px    700      1.2         Dashboard hero stats
+
+  --text-3xl    48px    800      1.1         Sign-in hero text
+  ---------------------------------------------------------------------------
+
+7.4 Spacing Scale (4px grid)
+
+  -----------------------------------------------------------------------
+  Token         Value   Usage
+  ------------- ------- -------------------------------------------------
+  --space-1     4px     Icon padding, dense row gap
+
+  --space-2     8px     Button inner padding (compact)
+
+  --space-3     12px    Card inner padding (compact)
+
+  --space-4     16px    Default element gap
+
+  --space-5     20px    Section inner padding
+
+  --space-6     24px    Card padding
+
+  --space-8     32px    Section spacing
+
+  --space-12    48px    Page section gap
+
+  --space-16    64px    Hero section padding
+  -----------------------------------------------------------------------
+
+7.5 Border Radius
+
+  --------------------------------------------------------------------------
+  Token           Value    Usage
+  --------------- -------- -------------------------------------------------
+  --radius-sm     4px      Badges, chips, table cells
+
+  --radius-md     8px      Buttons, inputs, cards
+
+  --radius-lg     12px     Modals, dropdowns, popovers
+
+  --radius-xl     16px     Side drawer, large panels
+
+  --radius-full   9999px   Avatar, toggle, pill badge
+  --------------------------------------------------------------------------
+
+7.6 Shadow Scale
+
+  --------------------------------------------------------------------------
+  Token         CSS Value                  Usage
+  ------------- -------------------------- ---------------------------------
+  --shadow-sm   0 1px 2px rgba(0,0,0,0.05) Subtle card lift
+
+  --shadow-md   0 4px 6px                  Cards, dropdowns
+                rgba(0,0,0,0.07), 0 1px    
+                3px rgba(0,0,0,0.06)       
+
+  --shadow-lg   0 10px 15px                Modals, drawers
+                rgba(0,0,0,0.1), 0 4px 6px 
+                rgba(0,0,0,0.05)           
+
+  --shadow-xl   0 20px 25px                Full-screen overlays
+                rgba(0,0,0,0.1), 0 8px     
+                10px rgba(0,0,0,0.04)      
+  --------------------------------------------------------------------------
+
+7.7 Responsive Breakpoints
+
+  -------------------------------------------------------------------------
+  Breakpoint   Min Width   Layout Changes
+  ------------ ----------- ------------------------------------------------
+  xs           0           Single column, bottom nav
+
+  sm           640px       Two-column grids begin
+
+  md           768px       Sidebar collapses to icon-only
+
+  lg           1024px      Full sidebar visible
+
+  xl           1280px      Wider content area, more grid columns
+
+  2xl          1536px      Max content width capped at 1440px
+  -------------------------------------------------------------------------
+
+7.8 Z-Index Scale
+
+  -------------------------------------------------------------------------
+  Layer            z-index     Element
+  ---------------- ----------- --------------------------------------------
+  base             0           Page content
+
+  sticky           10          Sticky table headers
+
+  nav              20          Sidebar + Navbar
+
+  dropdown         30          Select menus, tooltips
+
+  modal-backdrop   40          Overlay behind modals
+
+  modal            50          Modal dialogs
+
+  call-popup       60          Mandatory call pop-up (highest)
+
+  toast            70          Notification toasts
+  -------------------------------------------------------------------------
+
+7.9 Premium UX Enhancement System (v1.1.0)
+
+BizTrack CRM features an "insane" premium user experience with dramatic
+animations, gradient effects, and immersive loading states. This section
+documents the enhanced UX components added in v1.1.0.
+
+7.9.1 Loading Experience (LoadingProvider)
+
+The LoadingProvider component ensures a minimum 1.5 second loading state
+before content appears, creating a polished, intentional feel.
+
+Features:
+- DNA helix animation with gradient strands
+- Multi-colored particle system (cyan, purple, pink variants)
+- Orbital ring animations with varying sizes and speeds
+- Morphing blob core with gradient fill
+- Hex grid background pattern
+- Pulse ring effects
+- Progress percentage display
+
+Technical Implementation:
+- MIN_LOADING_TIME: 1500ms constant
+- CSS animations: dna-left, dna-right, dna-connector, orbital-spin-loading
+- useLoading() hook for triggering loading states on navigation
+
+7.9.2 Error States (ErrorState Component)
+
+Context-aware error displays with dramatic visual feedback.
+
+Error Types:
+- network: Connection/timeout errors (cyan gradient)
+- server: API/backend errors (red gradient)
+- notFound: Missing resources (amber gradient)
+- permission: Access denied (purple gradient)
+- worker: Worker-specific errors (blue gradient)
+- business: Business data errors (emerald gradient)
+- commercial: Commercial agent errors (orange gradient)
+
+Visual Effects:
+- Glitch text animation on error titles
+- Colored particle floating effect
+- Scan line overlay for dramatic feel
+- Pulsing ring animations
+- Gradient icon containers
+- Animated retry buttons with glow
+
+7.9.3 Timeline Component (ActivityTimeline)
+
+Enhanced timeline with gradient connectors and animated reveals.
+
+Features:
+- Gradient connector lines between events
+- Type-specific gradient icons (emerald, blue, amber, purple, etc.)
+- Glow effects on timeline dots
+- Staggered reveal animations (timeline-reveal keyframe)
+- Expandable event metadata with gradient borders
+- Filter buttons with gradient active states
+- Date group headers with gradient dividers
+
+Event Types Supported:
+call_completed, call_missed, call_incoming, call_outgoing,
+business_created, business_updated, business_deleted, status_changed,
+user_assigned, note_added, document_uploaded, reminder_set,
+follow_up_completed
+
+7.9.4 Enhanced DataGrid
+
+Premium data grid with inline row actions and gradient styling.
+
+Features:
+- INLINE row actions (visible on hover, not hidden in dropdown menu)
+- Primary actions: View (cyan), Edit (amber), Delete (red)
+- Secondary actions in overflow menu
+- Gradient status badges with shine effect
+- Progress bars with gradient fills and glow
+- Avatar cells with gradient borders
+- Shimmer loading skeleton animation
+- Enhanced search input with focus glow
+- Gradient column headers
+- Row hover effects with shadow lift
+
+Action Colors:
+- accent: Cyan glow (view, default)
+- warning: Amber glow (edit)
+- danger: Red glow (delete)
+- success: Emerald glow (approve)
+
+7.9.5 CSS Gradient System
+
+New CSS classes added to globals.css:
+
+Gradients:
+- .text-gradient-accent: Cyan-to-purple text gradient
+- .bg-mesh-gradient: Multi-color mesh gradient background
+- .border-gradient-animated: Animated gradient border
+- .glow-accent-sm, .glow-accent-md, .glow-accent-lg: Cyan glow shadows
+- .glow-purple-lg: Purple glow shadow
+
+Animations:
+- shimmer: Skeleton loading shimmer effect
+- orbital-spin-loading: Orbital ring rotation
+- pulse-ring-loading: Expanding pulse rings
+- glow-pulse-loading: Glow intensity oscillation
+- morph-blob: Organic shape morphing
+- dna-left, dna-right, dna-connector: DNA helix animation
+- error-particle-float: Floating particle movement
+- error-ring-pulse: Error state ring expansion
+- scan-line-move: Scan line sweep effect
+- timeline-reveal: Timeline item entrance
+
+7.9.6 Filter Dialog System (FilterDialog)
+
+Premium filter dialogs with enhanced user experience.
+
+Features:
+- Glassmorphism backdrop blur effect
+- Gradient border highlights
+- Animated field interactions
+- Range sliders with gradient tracks
+- Particle burst effect on apply
+- Smooth enter/exit transitions
+- Mobile-optimized responsive design
+
+8. Component Architecture (Atomic Design)
+
+8.1 Atoms
+
+Atoms are the smallest indivisible UI elements. Every atom is a pure,
+stateless, fully typed React component.
+
+  -----------------------------------------------------------------------
+  Atom          Props            Description
+  ------------- ---------------- ----------------------------------------
+  Button        variant, size,   Primary/Secondary/Ghost/Danger/Link
+                loading, icon,   variants
+                disabled
+
+  Input         type, label,     Text, email, password, search inputs
+                error, icon,     
+                disabled         
+
+  Badge         label, variant,  Status badges: Untreated, In Progress,
+                size             Treated, Archived
+
+  Avatar        src, name, size, Initials fallback, role colour ring
+                role             
+
+  Spinner       size, color      Loading indicator
+
+  Tooltip       content,         Hover tooltip wrapper
+                placement        
+
+  Checkbox      checked,         AG Grid row selection
+                indeterminate,   
+                onChange         
+
+  Select        options, value,  Dropdown select
+                onChange,        
+                searchable       
+
+  Textarea      rows, maxLength, Multi-line text input
+                error            
+
+  IconButton    icon, tooltip,   Square icon-only button
+                variant, size    
+
+  Tag           label, onRemove, Filter tag / chip
+                color            
+
+  Divider       orientation,     Horizontal or vertical divider
+                label            
+
+  ProgressBar   value, max,      Lead score visual
+                color            
+
+  StarRating    value, readonly  Google rating display
+  -----------------------------------------------------------------------
+
+8.2 Molecules
+
+Molecules combine atoms into functional UI units.
+
+  ----------------------------------------------------------------------------
+  Molecule             Atoms Used       Description
+  -------------------- ---------------- --------------------------------------
+  SearchInput          Input +          Debounced search with clear button
+                       IconButton       
+
+  FilterChip           Tag + Badge      Active filter display with remove
+
+  StatCard             Text + Icon +    KPI display card (e.g., 142 treated
+                       ProgressBar      today)
+
+  UserAvatar           Avatar + Text +  Name + role + presence indicator
+                       Badge            
+
+  PaginationBar        Button +         Page navigation with per-page selector
+                       Select + Text    
+
+  FilterPanel          Select + Input + Multi-field filter sidebar/drawer
+                       Button + Tag     
+
+  ConfirmDialog        Button + Text    Are you sure? confirmation wrapper
+
+  ToastMessage         IconButton +     Success/Error/Info notification
+                       Text             
+
+  DateRangePicker      Input + Button   From/To date filter
+
+  WilayaSelector       Select           Wilaya dropdown (58 provinces)
+
+  ScoreSlider          Input range +    Lead score 1–10 visual selector
+                       Badge            
+
+  StatusBadge          Badge            Maps status code to colour + label
+
+  WorkerCard           Avatar + Text +  Worker list item card
+                       Badge + StatCard 
+
+  CallOutcomeSummary   Badge + Text     Summary of last call outcome
+  ----------------------------------------------------------------------------
+
+8.3 Organisms
+
+Organisms are complex, stateful UI sections.
+
+  ---------------------------------------------------------------------------
+  Organism               Description
+  ---------------------- ----------------------------------------------------
+  Navbar                 Top bar with logo, present button, notifications,
+                         profile dropdown, settings link
+
+  Sidebar                Left navigation with role-conditional menu items,
+                         collapse toggle
+
+  BusinessDataGrid       AG Grid wrapper with custom cells, sort, filter,
+                         pagination, row selection
+
+  BusinessDetailTabs     Tab group: Data Info | Call History | Comments |
+                         Notes
+
+  AssignModal            Pop-up for bulk assignment: worker selection +
+                         confirmation
+
+  CallPopup              Mandatory call logging modal with full state machine
+                         (Section 6)
+
+  ImportModal            Excel upload with wilaya selector, validation
+                         feedback, progress
+
+  ExportModal            Field selector + format picker + download trigger
+
+  WorkerSessionTable     Session history table with expandable treated
+                         records
+
+  PerformanceDashboard   Stats grid + charts for worker performance overview
+
+  AuditLogViewer         Paginated audit log with actor, action, target,
+                         timestamp
+
+  CommentThread          Scrollable comment list with add/edit/delete
+
+  NoteBoard              Masonry grid of sticky note cards with CRUD
+
+  CallTimeline           Chronological vertical timeline of all calls for a
+                         business
+
+  UserFormModal          Create/Edit user: username, email, password, role,
+                         wilaya scope
+  ---------------------------------------------------------------------------
+
+8.4 Templates
+
+  -----------------------------------------------------------------------
+  Template           Description
+  ------------------ ----------------------------------------------------
+  DashboardLayout    Navbar (top) + Sidebar (left) + main content area
+
+  AuthLayout         Centered card layout for sign-in page
+
+  FullPageLayout     Full viewport layout for data-heavy pages
+
+  DetailPageLayout   Two-column: business info left + activity right
+  -----------------------------------------------------------------------
+
+8.5 BusinessDataGrid — Reusable Configuration
+
+The core DataGrid is a single reusable organism that accepts a column
+definition prop, making it usable for all views (businesses, treated,
+untreated, worker assignments).
+
+  // components/organisms/BusinessDataGrid/index.tsx
+
+  type BusinessDataGridProps = {
+
+  queryKey: string[];
+
+  fetchFn: (params: GridParams) => Promise<PagedResponse>;
+
+  columnDefs: ColDef[];
+
+  onRowClick?: (row: Business) => void;
+
+  selectable?: boolean;
+
+  onAssign?: (ids: string[]) => void;
+
+  headerActions?: React.ReactNode;
+
+  };
+
+  ✓ TIP: All column definitions are exported from lib/gridColumns.ts as
+  named exports: adminColumns, workerColumns, treatedColumns,
+  untreatedColumns. This single source of truth drives every grid in the
+  app.
+
+9. Pages & UI Specifications
+
+9.1 Sign-In Page
+
+Full-viewport split layout. Left panel (60% on desktop): animated
+geometric background (SVG) in navy/blue gradient, BizTrack logo,
+tagline, and three animated stat counters (businesses tracked, calls
+logged, workers online). Right panel (40%): frosted glass card with
+email + password fields, show/hide password toggle, 'Remember me'
+checkbox, Sign In button with loading state.
+
+-   Mobile: single column, background collapses, card fills viewport.
+
+-   Error state: red banner below form with field-level inline errors.
+
+-   Successful login: role-based redirect — ADMIN → /businesses, CC/COM
+    → /businesses (filtered to assigned).
+
+9.2 Navbar
+
+Fixed top bar (height: 64px). Contents left-to-right:
+
+-   Hamburger icon (mobile) / Logo + 'BizTrack' wordmark
+
+-   Breadcrumb trail (current page path)
+
+-   Spacer (flex-grow)
+
+-   PRESENT button (CC/COM only): green pulsing dot when active, grey
+    when absent
+
+-   Session timer: live HH:MM counter shown while present
+
+-   Notification bell (future use)
+
+-   Worker name + avatar with role badge
+
+-   Dropdown: Profile, Settings, Sign Out
+
+9.3 Sidebar
+
+Fixed left sidebar (width: 260px expanded, 64px collapsed).
+Role-conditional items:
+
+  --------------------------------------------------------------------------------
+  Menu Item     Icon          Admin   CC     COM    Route
+  ------------- ------------- ------- ------ ------ ------------------------------
+  Businesses    Building      ✓       ✓      ✓      /businesses
+
+  Treated Data  CheckCircle   ✓       ✓      ✓      /treated
+
+  Untreated     Clock         ✓       ✓      ✗      /untreated
+  Data                                              
+
+  Workers       Headphones    ✓       ✗      ✗      /workers
+
+  Commercials   Briefcase     ✓       ✗      ✗      /commercials
+
+  Performance   BarChart      ✓       ✗      ✗      /performance
+
+  Audit Log     Shield        ✓       ✗      ✗      /audit
+
+  Settings      Settings      ✓       ✓      ✓      /settings
+  --------------------------------------------------------------------------------
+
+9.4 Businesses Page — Tab 1: Data Grid
+
+The primary data page. Two tabs at the top of the page body:
+
+-   Tab 1 — Business List (data grid)
+
+-   Tab 2 — Business Detail (appears when a row is clicked, or via
+    direct URL /businesses/[id])
+
+9.4.1 Data Grid Header Bar
+
+-   Left: Total count badge ('1,118 businesses'), active filter chips
+
+-   Centre: Search input (debounced 300ms) — searches businessName OR
+    phoneNumber
+
+-   Right: Filter button (opens FilterPanel drawer), Import button
+    (ADMIN only), Export button (ADMIN only), Assign button (active when
+    rows selected, ADMIN only)
+
+9.4.2 Data Grid Columns
+
+  -----------------------------------------------------------------------------
+  Column        Width   Sortable   Notes
+  ------------- ------- ---------- --------------------------------------------
+  ☐ Select      48px    ✗          Checkbox, select all header
+
+  BIZ ID        120px   ✗          BIZ-XXXXXXXX, monospace, click → detail
+
+  Business Name 200px   ✓          Truncated, hover tooltip
+
+  Phone         140px   ✗          Formatted +213 XX XX XX XX
+
+  Category      160px   ✓          Primary category
+
+  District      120px   ✓          Sub-city
+
+  Wilaya        100px   ✓          Province name
+
+  Rating        80px    ✓          Stars + number
+
+  Status        120px   ✓          Coloured status badge
+
+  Assigned To   140px   ✓          Worker avatar + name
+
+  Lead Score    90px    ✓          Coloured score bar 1–10
+
+  Last Call     120px   ✓          Relative time (2h ago)
+
+  Actions       80px    ✗          View icon, 3-dot menu
+  -----------------------------------------------------------------------------
+
+9.4.3 Pagination
+
+Bottom bar: First | Prev | [1] [2] [3] … [N] | Next | Last. Per-page
+dropdown: 10 / 25 / 50. Total records count on right.
+
+9.4.4 Filter Panel (Drawer)
+
+Slides in from right side (400px wide on desktop, full width on mobile).
+Sections:
+
+-   Wilaya — multi-select (all 58)
+
+-   Status — multi-select checkboxes
+
+-   Category — searchable multi-select
+
+-   District — searchable multi-select
+
+-   Assigned To — worker picker
+
+-   Google Rating — min/max range slider
+
+-   Lead Score — min/max range slider (1–10)
+
+-   Did Respond — Yes / No / Any
+
+-   Business Existence — EXISTS / WRONG_NUMBER / WRONG_BUSINESS
+
+-   Interest — INTERESTED / NOT_INTERESTED / Any
+
+-   Import Date — date range picker
+
+-   Reset All / Apply Filters buttons
+
+9.5 Business Detail Page — Tab 2
+
+Opens when admin clicks a row (replaces Tab 2 panel). Split layout:
+
+9.5.1 Left Panel — Business Information
+
+-   Header: BIZ-ID + Business Name (large), status badge, wilaya badge
+
+-   Phone number (large, click-to-call on mobile), copy button
+
+-   Google rating stars + review count
+
+-   Address: street, district, wilaya
+
+-   Website link (if available)
+
+-   Google Maps button (opens URL)
+
+-   All categories as tag chips
+
+-   Import batch info: batch ID, import date, imported by
+
+-   Assigned to: worker avatar + name + role + current status
+
+9.5.2 Right Panel — Activity Tabs
+
+  -----------------------------------------------------------------------
+  Tab         Contents
+  ----------- -----------------------------------------------------------
+  Call        Timeline of all call logs: date-time, worker, outcome
+  History     badge, lead score, note. Filter by worker.
+
+  Comments    Thread of text comments. Each shows: avatar, name, role,
+              timestamp, text. Edit/delete own. ADMIN deletes any.
+
+  Notes       Sticky-note board. Coloured cards, title + body. CRUD per
+              note. Creator shown.
+  -----------------------------------------------------------------------
+
+9.6 Workers Page (Admin only)
+
+Card grid of all CC workers. Each card: avatar, full name, username,
+role badge, presence indicator (green dot = present), session timer,
+total calls today, total treated today. Search bar + Status filter
+(Present / Absent / All). New Worker button.
+
+9.6.1 Worker Detail Page
+
+-   Header: worker profile with stats cards (total calls, total treated,
+    avg lead score, sessions this month)
+
+-   Date picker: admin selects a day → grid loads all businesses treated
+    that day
+
+-   Stats cards for the day: Responded / Not Responded, Exists / Wrong,
+    Interested / Not Interested, Avg Score
+
+-   Session history table: start time, end time, duration, calls logged,
+    records treated
+
+-   Business grid: all businesses treated by this worker on the selected
+    date, with call outcome
+
+9.7 Commercials Page (Admin only)
+
+Identical layout to Workers page. Key differences:
+
+-   Treated records persist permanently for commercial's view.
+
+-   Stats include: total pipeline value estimate (lead score-based),
+    conversion funnel.
+
+9.8 Treated / Untreated Data Pages
+
+Both pages use the same BusinessDataGrid organism but with different
+server-side filters pre-applied. The Treated page shows businesses with
+status='TREATED'. The Untreated page shows status='UNTREATED' or
+'IN_PROGRESS'. Same filtering, sorting, export, and search capabilities.
+
+9.9 Performance Dashboard (Admin only)
+
+Overview analytics page with:
+
+-   Time range selector (Today / This Week / This Month / Custom)
+
+-   KPI cards: Total Businesses, Treated, Untreated, In Progress, Active
+    Workers Now
+
+-   Bar chart: calls per worker per day
+
+-   Donut chart: outcome distribution (responded / not responding /
+    wrong number)
+
+-   Donut chart: interest distribution (interested / not interested)
+
+-   Table: top workers ranked by treated count + avg lead score
+
+9.10 Audit Log Page (Admin only)
+
+Full-screen data grid of all audit log entries. Columns: Timestamp,
+Actor (avatar + name + role), Action badge, Target type, Target
+reference. Filterable by actor, action type, date range. Clicking a row
+expands a payload JSON viewer.
+
+10. State Management
+
+10.1 Architecture Decision
+
+BizTrack uses a two-layer state strategy: TanStack Query v5 for all
+server state (fetching, caching, mutations, invalidation) and Zustand v4
+for transient client-side UI state (modals open, selected rows, grid
+filters, presence status).
+
+  --------------------------------------------------------------------------
+  State Type  Tool          Examples
+  ----------- ------------- ------------------------------------------------
+  Server data TanStack      Business list, user list, call logs, sessions
+              Query         
+
+  Mutations   TanStack      Import, assign, call log creation, comments
+              Query         
+              useMutation   
+
+  UI state    Zustand       Modal open/close, selected row IDs, sidebar
+                            collapsed, active filters
+
+  Auth        NextAuth      Current user, role, token
+  session     useSession    
+
+  Form state  React Hook    All forms (call popup, import, user creation)
+              Form + Zod    
+
+  Router      TanStack      URL params, search params (page, filters)
+  state       Router        
+  --------------------------------------------------------------------------
+
+10.2 TanStack Query — Key Query Keys
+
+  // lib/queryKeys.ts
+
+  export const QK = {
+
+  businesses: (params?) => ['businesses', params],
+
+  business: (id) => ['businesses', id],
+
+  businessTimeline:(id) => ['businesses', id, 'timeline'],
+
+  users: (role?) => ['users', role],
+
+  user: (id) => ['users', id],
+
+  userSessions: (id,date) => ['users', id, 'sessions', date],
+
+  callLogs: (bizId) => ['callLogs', bizId],
+
+  comments: (bizId) => ['comments', bizId],
+
+  notes: (bizId) => ['notes', bizId],
+
+  sessions: (params?) => ['sessions', params],
+
+  analytics: (range) => ['analytics', range],
+
+  auditLogs: (params?) => ['audit', params],
+
+  };
+
+10.3 Zustand Store Slices
+
+  // store/useUIStore.ts
+
+  type UIStore = {
+
+  // Grid
+
+  selectedBusinessIds: string[];
+
+  setSelectedIds: (ids: string[]) => void;
+
+  gridFilters: GridFilters;
+
+  setGridFilters: (f: Partial<GridFilters>) => void;
+
+  resetFilters: () => void;
+
+  // Modals
+
+  isAssignModalOpen: boolean;
+
+  isImportModalOpen: boolean;
+
+  isExportModalOpen: boolean;
+
+  isCallPopupOpen: boolean;
+
+  activeCallBizId: string | null;
+
+  openCallPopup: (bizId: string) => void;
+
+  closeCallPopup: () => void; // only after submit
+
+  // Sidebar
+
+  sidebarCollapsed: boolean;
+
+  toggleSidebar: () => void;
+
+  // Presence
+
+  isPresent: boolean;
+
+  sessionStart: Date | null;
+
+  setPresent: (v: boolean) => void;
+
+  };
+
+10.4 TanStack Router — Route Tree
+
+  // Route definitions (TanStack Router file-based)
+
+  routes/
+
+  ├── __root.tsx # Root layout (auth check)
+
+  ├── (auth)/
+
+  │ └── signin.tsx # /signin
+
+  ├── (dashboard)/
+
+  │ ├── _layout.tsx # Navbar + Sidebar wrapper
+
+  │ ├── businesses/
+
+  │ │ ├── index.tsx # /businesses (Tab 1: grid)
+
+  │ │ └── $bizId.tsx # /businesses/$bizId (Tab 2: detail)
+
+  │ ├── treated/index.tsx # /treated
+
+  │ ├── untreated/index.tsx # /untreated
+
+  │ ├── workers/
+
+  │ │ ├── index.tsx # /workers
+
+  │ │ └── $userId.tsx # /workers/$userId
+
+  │ ├── commercials/
+
+  │ │ ├── index.tsx # /commercials
+
+  │ │ └── $userId.tsx # /commercials/$userId
+
+  │ ├── performance/index.tsx
+
+  │ ├── audit/index.tsx
+
+  │ └── settings/index.tsx
+
+10.5 Search Params (TanStack Router)
+
+Grid filters are stored in URL search params so they are shareable and
+survive page refresh. TanStack Router's validateSearch with Zod ensures
+type-safe search params:
+
+  // routes/(dashboard)/businesses/index.tsx
+
+  export const Route = createFileRoute('/businesses/')({
+
+  validateSearch: z.object({
+
+  page: z.number().int().min(1).default(1),
+
+  limit:
+  z.union([z.literal(10),z.literal(25),z.literal(50)]).default(25),
+
+  search: z.string().optional(),
+
+  status: z.string().optional(),
+
+  wilaya: z.string().optional(),
+
+  category: z.string().optional(),
+
+  sortBy: z.string().optional(),
+
+  sortDir: z.enum(['asc','desc']).optional(),
+
+  }),
+
+  });
+
+11. Worker Experience (CC & Commercial Flows)
+
+11.1 CC Worker Daily Flow
+
+16. Worker signs in → redirected to /businesses.
+
+17. Data grid shows: 'No data available — press Present to start your
+    session'.
+
+18. Worker clicks PRESENT in navbar → green dot + session timer starts →
+    assigned records load.
+
+19. Worker clicks a business row → business detail page opens.
+
+20. Worker clicks 'Log Call' button → Call Popup opens (cannot be closed
+    without submitting).
+
+21. Worker completes the call popup form → submits → popup closes →
+    business status updates.
+
+22. After 10 minutes of inactivity → auto-absent → session ends → grid
+    clears.
+
+23. After 24 hours → treated records disappear from CC dashboard (remain
+    in admin view forever).
+
+11.2 Commercial Agent Daily Flow
+
+24. Same flow as CC worker for logging calls and presence.
+
+25. Difference: treated records remain on commercial's dashboard
+    permanently.
+
+26. Commercial can also add comments and notes to build a client
+    relationship history.
+
+27. Commercial's single page (/commercials/[id]) shows all-time treated
+    count + pipeline metrics.
+
+11.3 Data Visibility Rules
+
+  ---------------------------------------------------------
+  Scenario         CC Worker sees  Commercial sees Admin
+                                                   sees
+  ---------------- --------------- --------------- --------
+  Assigned,        ✓ Always        ✓ Always        ✓ Always
+  untreated                                        
+
+  Treated < 24h    ✓ Yes           ✓ Yes           ✓ Yes
+  ago                                              
+
+  Treated > 24h    ✗ Hidden        ✓ Still visible ✓ Always
+  ago                                              
+
+  Another worker's ✗ No            ✗ No            ✓ All
+  records                                          
+
+  Unassigned       ✗ No            ✗ No            ✓ All
+  records                                          
+  ---------------------------------------------------------
+
+11.4 Presence System Detail
+
+The presence system guarantees that worker sessions are accurately
+recorded for performance analytics. The flow:
+
+-   CLOCK_IN: POST /api/auth/presence → {action:'CLOCK_IN'} → creates
+    Session, sets isPresent=true.
+
+-   Every API call from a present worker triggers lastActionAt = now()
+    update.
+
+-   Cron job (every 2 min): finds workers where isPresent=true AND
+    lastActionAt < now()-10min → auto-ends session.
+
+-   CLOCK_OUT: manual button → ends session with autoEnded=false.
+
+-   If worker closes browser without clocking out → cron auto-ends after
+    10 min.
+
+12. Import & Export System
+
+12.1 Import Flow
+
+28. Admin clicks Import button in grid header.
+
+29. ImportModal opens: file drag-and-drop zone + WilayaSelector dropdown
+    (required).
+
+30. Admin selects .xlsx or .xls file + selects wilaya → clicks Upload.
+
+31. Frontend validates file type/size (max 10MB) before sending.
+
+32. POST /api/import: FormData {file, wilayaCode}.
+
+33. Server processes rows: validates, deduplicates, inserts.
+
+34. Import report returned: total, imported, skipped, duplicates, error
+    list.
+
+35. Admin sees report in modal: green counts, red error list with row
+    numbers.
+
+36. Audit log entry created.
+
+12.2 Excel Column Mapping (alger-data.xlsx)
+
+  --------------------------------------------------------------------------------
+  Excel Header     Maps To           Required   Transform
+  ---------------- ----------------- ---------- ----------------------------------
+  title            businessName      ✓          Trim whitespace
+
+  totalScore       googleRating      ✗          Float, clamp 1–5
+
+  reviewsCount     reviewCount       ✗          Integer
+
+  street           streetAddress     ✗          Trim
+
+  city             district          ✗          Trim
+
+  countryCode      countryCode       ✗          Uppercase, default 'DZ'
+
+  website          website           ✗          Validate URL or null
+
+  phone            phoneNumber       ✓          Normalise: remove spaces
+
+  categories/0–9   categories        ✗          Filter empty, max 10
+
+  url              googleMapsUrl     ✗          Validate URL
+
+  categoryName     primaryCategory   ✗          Trim
+  --------------------------------------------------------------------------------
+
+12.3 Export Flow
+
+37. Admin clicks Export button → ExportModal opens.
+
+38. Admin selects: fields to include (multi-select), filter scope
+    (current filter or all), format (XLSX).
+
+39. GET /api/export?[current filters + field selection].
+
+40. Server queries MongoDB with filters, builds ExcelJS workbook,
+    streams file.
+
+41. Browser triggers download with filename:
+    biztrack-export-YYYY-MM-DD.xlsx.
+
+42. Audit log entry: EXPORT action with record count.
+
+12.4 Import Template
+
+Admin can download a pre-formatted template at GET /api/export/template.
+The template contains correctly named column headers matching the
+expected import schema, with sample data in row 2 and instructions in a
+second sheet.
+
+13. Security & Error Handling
+
+13.1 Authentication
+
+-   NextAuth.js v5 with credentials provider (username/email +
+    password).
+
+-   Passwords hashed with bcrypt (rounds: 12). Never stored in plain
+    text.
+
+-   JWT strategy: short-lived access tokens (15 min), refresh via
+    session.
+
+-   All dashboard routes protected by middleware.ts auth check.
+
+-   API routes check session server-side on every request.
+
+13.2 Authorisation
+
+-   Role enum enforced on every API route handler.
+
+-   Workers can only query businesses assigned to them.
+
+-   Workers can only POST call logs for their own assigned businesses.
+
+-   Workers can only edit/delete their own comments and notes.
+
+-   Admin can do everything.
+
+13.3 Input Validation
+
+-   All request bodies validated with Zod before any DB operation.
+
+-   File uploads: MIME type whitelist (xlsx, xls), max 10MB, virus-safe
+    server-side validation.
+
+-   Mongo ObjectId params validated as valid ObjectId before DB queries.
+
+-   Pagination params clamped: page ≥ 1, limit ∈ {10,25,50}.
+
+13.4 Error Response Format
+
+  ---------------------------------------------------------------------------
+  HTTP    Error Code         Meaning
+  Code                       
+  ------- ------------------ ------------------------------------------------
+  400     VALIDATION_ERROR   Zod schema failed. fields: { fieldName:
+                             'message' }
+
+  401     UNAUTHORIZED       No valid session
+
+  403     FORBIDDEN          Valid session but insufficient role
+
+  404     NOT_FOUND          Resource does not exist or not visible to this
+                             role
+
+  409     CONFLICT           Duplicate phone number on import
+
+  413     FILE_TOO_LARGE     Upload exceeds 10MB
+
+  422     UNPROCESSABLE      Business logic error (e.g., assigning to
+                             inactive user)
+
+  500     SERVER_ERROR       Unexpected server error — safe message returned
+  ---------------------------------------------------------------------------
+
+13.5 Frontend Error Handling
+
+-   TanStack Query: onError callbacks display toast notifications per
+    query.
+
+-   Form errors: React Hook Form + Zod inline field errors.
+
+-   Global error boundary catches unhandled React errors.
+
+-   Network errors: retry logic (3 attempts, exponential backoff via
+    TanStack Query).
+
+14. Environment & Deployment
+
+14.1 Environment Variables
+
+  // .env.local
+
+  MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/
+
+  NEXTAUTH_SECRET=your-32-char-random-secret
+
+  NEXTAUTH_URL=http://localhost:3000
+
+  NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+  CRON_SECRET=your-cron-secret-for-presence-job
+
+14.2 Getting Started
+
+  # Setup commands
+
+  git clone https://github.com/yourorg/biztrack.git
+
+  cd biztrack
+
+  npm install
+
+  cp .env.example .env.local # fill in your values
+
+  npm run dev # start development server
+
+14.3 Scripts
+
+  ------------------------------------------------------------------------
+  Script      Command         Description
+  ----------- --------------- --------------------------------------------
+  dev         npm run dev     Next.js dev server (port 3000)
+
+  build       npm run build   Production build
+
+  start       npm run start   Start production server
+
+  seed        npm run seed    Seed DB with admin user + sample data
+
+  lint        npm run lint    ESLint + TypeScript check
+
+  test        npm run test    Jest unit + integration tests
+  ------------------------------------------------------------------------
+
+14.4 Recommended Deployment
+
+-   Platform: Vercel (Next.js native) or a Node.js server (Docker).
+
+-   Database: MongoDB Atlas M10+ cluster (recommended for production).
+
+-   Cron job: Vercel Cron Functions → /api/cron/presence (every 2 min).
+
+-   File uploads: store temporarily in /tmp; process and discard (no
+    permanent file storage needed since data goes to MongoDB).
+
+14.5 Recommended npm Packages
+
+  ---------------------------------------------------------------------------
+  Package                  Version   Purpose
+  ------------------------ --------- ----------------------------------------
+  next                     14.x      Framework
+
+  @tanstack/react-query    5.x       Server state
+
+  @tanstack/react-router   1.x       Type-safe routing
+
+  zustand                  4.x       Client state
+
+  next-auth                5.x       Authentication
+
+  mongoose                 8.x       MongoDB ODM
+
+  zod                      3.x       Validation
+
+  react-hook-form          7.x       Form management
+
+  xlsx                     0.18.x    Excel parsing
+
+  exceljs                  4.x       Excel export
+
+  ag-grid-react            31.x      Data grid
+
+  @radix-ui/react-*        latest    Headless UI primitives
+
+  tailwindcss              3.x       Utility CSS
+
+  bcryptjs                 2.x       Password hashing
+
+  nanoid                   5.x       ID generation
+
+  date-fns                 3.x       Date formatting
+
+  recharts                 2.x       Charts (performance dashboard)
+  ---------------------------------------------------------------------------
+
+15. Mobile Design Specifications
+
+15.1 Mobile-First Approach
+
+Commercial agents work in the field on mobile phones. The entire
+platform is designed mobile-first with progressive enhancement for
+desktop. Every interaction is achievable with a single thumb.
+
+15.2 Mobile Navigation
+
+-   Navbar: hamburger opens a slide-over sidebar from the left (full
+    height, 85% width).
+
+-   Bottom navigation bar (iOS/Android style): Businesses | Treated |
+    Present | Profile — 4 main tabs.
+
+-   Present button is prominent (centre, larger, green pulsing) for
+    quick access.
+
+15.3 Mobile Data Grid
+
+On screens below 768px, the AG Grid switches to a card list view. Each
+card shows:
+
+-   BIZ-ID badge (top left) + Status badge (top right)
+
+-   Business name (large, bold)
+
+-   Phone number (large, tap-to-call)
+
+-   Category + district chips
+
+-   Rating stars
+
+-   Log Call button (full width, prominent)
+
+15.4 Call Popup on Mobile
+
+The Call Popup renders as a bottom sheet drawer (slides up from bottom,
+95vh height, scrollable). Step indicator shown at top (Step 1 of 4
+etc.). Large touch targets for all options (min 48px height). Submit
+button pinned to bottom of drawer.
+
+15.5 Touch Targets
+
+  -------------------------------------------------------------------------
+  Element         Min Size     Reasoning
+  --------------- ------------ --------------------------------------------
+  Buttons         48px height  iOS/Android HIG guideline
+
+  Checkbox        44×44px      Easy thumb tap
+
+  Row in card     72px height  Avoid accidental taps
+  list                         
+
+  Score selector  Segmented:   Comfortably spaced on 375px screen
+  (1–10)          36px each    
+
+  Tab items       52px height  Easy navigation
+  -------------------------------------------------------------------------
+
+16. Testing Strategy
+
+16.1 Test Layers
+
+  --------------------------------------------------------------------------
+  Layer         Tool            Coverage      Focus
+                                Target        
+  ------------- --------------- ------------- ------------------------------
+  Unit          Jest + Testing  80%           Utilities, validators, Zod
+                Library                       schemas
+
+  Component     Jest + Testing  70%           Atom and molecule rendering +
+                Library                       interactions
+
+  Integration   Jest +          75%           API route handlers with test
+                Supertest                     DB
+
+  E2E           Playwright      Key flows     Sign-in, import, assign, call
+                                              log, export
+  --------------------------------------------------------------------------
+
+16.2 Critical Test Cases
+
+-   Call popup cannot be submitted with missing required fields.
+
+-   Call popup cannot be dismissed before submission.
+
+-   CC worker cannot see records not assigned to them.
+
+-   Records disappear from CC dashboard after 24h.
+
+-   Duplicate phone numbers in same wilaya are rejected on import.
+
+-   Presence auto-ends after 10 min inactivity.
+
+-   Admin-only routes return 403 for CC/COM roles.
+
+-   Audit log entry created for every mutating action.
+
+17. Appendix
+
+17.1 Business Status Flow
+
+  ------------------------------------------------------------------------
+  From Status     Trigger                    To Status
+  --------------- -------------------------- -----------------------------
+  UNTREATED       First call logged          IN_PROGRESS
+
+  IN_PROGRESS     Call: business exists +    IN_PROGRESS (score updated)
+                  interested                 
+
+  IN_PROGRESS     Admin marks complete       TREATED
+
+  TREATED         Admin archives             ARCHIVED
+
+  Any             Admin resets               UNTREATED
+  ------------------------------------------------------------------------
+
+17.2 All 58 Algerian Wilayas
+
+  --------------------------------------------------------------------------
+  Code   Wilaya            Code   Wilaya            Code   Wilaya
+  ------ ----------------- ------ ----------------- ------ -----------------
+  01     Adrar             21     Skikda            41     Souk Ahras
+
+  02     Chlef             22     Sidi Bel Abbès    42     Tipaza
+
+  03     Laghouat          23     Annaba            43     Mila
+
+  04     Oum El Bouaghi    24     Guelma            44     Aïn Defla
+
+  05     Batna             25     Constantine       45     Naâma
+
+  06     Béjaïa            26     Médéa             46     Aïn Témouchent
+
+  07     Biskra            27     Mostaganem        47     Ghardaïa
+
+  08     Béchar            28     M'Sila            48     Relizane
+
+  09     Blida             29     Mascara           49     El M'Ghair
+
+  10     Bouira            30     Ouargla           50     El Meniaa
+
+  11     Tamanrasset       31     Oran              51     Ouled Djellal
+
+  12     Tébessa           32     El Bayadh         52     Bordj Baji
+                                                           Mokhtar
+
+  13     Tlemcen           33     Illizi            53     Béni Abbès
+
+  14     Tiaret            34     Bordj Bou         54     Timimoun
+                                  Arréridj                 
+
+  15     Tizi Ouzou        35     Boumerdès         55     Touggourt
+
+  16     Alger             36     El Tarf           56     Djanet
+
+  17     Djelfa            37     Tindouf           57     In Salah
+
+  18     Jijel             38     Tissemsilt        58     In Guezzam
+
+  19     Sétif             39     El Oued                  
+
+  20     Saïda             40     Khenchela                
+  --------------------------------------------------------------------------
+
+17.3 Call Outcome Codes Reference
+
+  ------------------------------------------------------------------------------
+  Code               Label           Description         Next Action
+  ------------------ --------------- ------------------- -----------------------
+  NO_RESP_OOC        Out of Coverage Phone outside       Retry later
+                                     network             
+
+  NO_RESP_NR         Not Responding  Rang but no answer  Retry later
+
+  NO_RESP_HU         Hung Up         Answer then         Try again or note
+                                     disconnected        hostile
+
+  NO_RESP_OTHER      Other (No       Free text reason    Retry or discard
+                     Response)                           
+
+  WRONG_NUM          Wrong Number    Incorrect contact   Update number or
+                                     number              archive
+
+  WRONG_BIZ          Wrong Business  Different business  Update record
+                                     at number           
+
+  EXISTS_SAME_INT    Exists – Same – Prime lead          Escalate to commercial
+                     Interested                          
+
+  EXISTS_SAME_NINT   Exists – Same – Dead lead           Mark treated
+                     Not Interested                      
+
+  EXISTS_OTHER       Exists – Other  Wrong vertical      Mark and note
+                     Activity                            
+  ------------------------------------------------------------------------------
+
+17.4 Glossary
+
+  -----------------------------------------------------------------------
+  Term             Definition
+  ---------------- ------------------------------------------------------
+  Wilaya           One of 58 Algerian administrative provinces. Every
+                   business is assigned one.
+
+  BIZ-ID           Human-readable unique ID (BIZ-XXXXXXXX) auto-generated
+                   on import.
+
+  Treat            The act of a worker logging a call attempt on a
+                   business record.
+
+  Present          Active worker session — must be started manually;
+                   auto-ends after 10 min inactivity.
+
+  Lead Score       1–10 rating assigned by the worker indicating the
+                   business's conversion potential.
+
+  CC               Call Centre Operator — makes calls, logs outcomes,
+                   data disappears after 24h treatment.
+
+  Commercial       Sales agent — maintains permanent pipeline, converts
+                   interested leads.
+
+  Audit Trail      Immutable log of every
+                   create/update/delete/import/export action in the
+                   system.
+
+  Import Batch     One Excel file upload event — tracked with stats and
+                   error log.
+  -----------------------------------------------------------------------
+
+17.5 Document Revision History
+
+  --------------------------------------------------------------------------
+  Version   Date        Author          Changes
+  --------- ----------- --------------- ------------------------------------
+  1.0.0     2025-01     Engineering     Initial documentation release
+                        Team            
+
+  1.0.1     TBD         Engineering     Post-Excel analysis update
+                        Team            (alger-data.xlsx schema)
+  --------------------------------------------------------------------------

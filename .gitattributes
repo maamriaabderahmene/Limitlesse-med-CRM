@@ -1,0 +1,5 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Prevent environment files from being merged across branches (keeps the current branch's version)
+.env* merge=ours
