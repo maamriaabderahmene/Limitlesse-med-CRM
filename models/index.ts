@@ -19,6 +19,7 @@ export { default as WhatsAppMessage } from './WhatsAppMessage';
 export { default as WhatsAppMessageLog } from './WhatsAppMessageLog';
 export { default as WhatsAppSession } from './WhatsAppSession';
 export { default as WhatsAppWebhook } from './WhatsAppWebhook';
+export { default as WhatsAppChat } from './WhatsAppChat';
 export { default as WhatsAppContact } from './WhatsAppContact';
 export { default as WhatsAppGroup } from './WhatsAppGroup';
 export { default as WhatsAppLabel } from './WhatsAppLabel';

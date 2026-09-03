@@ -10,12 +10,47 @@ import { requireAuth } from '@/lib/utils/roleGuard';
 import { errorResponse, paginatedResponse } from '@/lib/utils/apiResponse';
 import { broadcastEvent } from '@/lib/whatsapp/sse';
 import { getWebhookSignature, verifyWebhookSignature } from '@/lib/whatsapp/webhooks';
-import { isDuplicateEvent } from '@/lib/whatsapp/idempotency';
+import { claimWebhookEvent } from '@/lib/whatsapp/idempotency';
 import { routeInboundMessage, autoReconnectSession } from '@/lib/workflows';
 import { normalizePhoneNumber } from '@/lib/utils/phone';
 import { auditAction } from '@/lib/whatsapp/audit';
 
 type WebhookPayload = Record<string, unknown>;
+
+type MessageStatus = 'pending' | 'sent' | 'delivered' | 'read' | 'failed';
+
+/**
+ * Which prior statuses a target status is allowed to advance FROM. Mirrors
+ * OpenWA's own forward-only ack model: delivery state only moves forward, so a
+ * late/out-of-order ack (e.g. a `delivered` arriving after `read`) can never
+ * downgrade a message. The conditional UPDATE is atomic and idempotent on retry.
+ */
+const STATUS_ADVANCE_FROM: Record<MessageStatus, MessageStatus[]> = {
+  sent: ['pending'],
+  delivered: ['pending', 'sent'],
+  read: ['pending', 'sent', 'delivered'],
+  failed: ['pending', 'sent'],
+  pending: [],
+};
+
+/**
+ * Advance a stored message's delivery status forward-only. Never mutates
+ * `eventType` — that field records the message's ORIGINAL event and must stay
+ * stable (overwriting it used to make dedup drop subsequent acks).
+ */
+async function advanceMessageStatus(
+  openwaMessageId: string,
+  status: MessageStatus,
+  extraSet?: Record<string, unknown>
+): Promise<void> {
+  if (!openwaMessageId) return;
+  const allowedFrom = STATUS_ADVANCE_FROM[status];
+  const filter: Record<string, unknown> = { openwaMessageId };
+  if (allowedFrom && allowedFrom.length > 0) {
+    filter.status = { $in: allowedFrom };
+  }
+  await WhatsAppMessage.updateOne(filter, { $set: { status, ...(extraSet || {}) } });
+}
 
 async function upsertConversation(
   sessionId: string,
@@ -59,8 +94,20 @@ async function handleMessage(payload: WebhookPayload, eventType: string) {
   const timestamp = ts ? new Date(ts > 1e10 ? ts : ts * 1000) : new Date();
   const messageType = (event.type as string | undefined) || 'text';
   const openwaMessageId = (event.messageId as string | undefined) || (event.id as string | undefined) || '';
-  const pushName = (event.pushName as string | null | undefined) || null;
-  const name = (event.name as string | undefined) || (event.notifyName as string | undefined) || chatId.split('@')[0] || '';
+  // OpenWA nests sender identity under `contact` (MessageContact). Read nested
+  // fields first, then fall back to any legacy top-level fields.
+  const contact = (event.contact && typeof event.contact === 'object') ? (event.contact as Record<string, unknown>) : null;
+  const pushName =
+    (contact?.pushName as string | null | undefined) ??
+    (event.pushName as string | null | undefined) ??
+    null;
+  const name =
+    (contact?.name as string | undefined) ||
+    (contact?.pushName as string | undefined) ||
+    (event.name as string | undefined) ||
+    (event.notifyName as string | undefined) ||
+    chatId.split('@')[0] ||
+    '';
 
   // For group messages, participant is the actual sender within the group
   const participant = (event.participant as string | undefined) || (event.author as string | undefined) || null;
@@ -91,8 +138,13 @@ async function handleMessage(payload: WebhookPayload, eventType: string) {
     : (mediaObj?.url as string | undefined) || (event.mediaUrl as string | undefined) || (event.url as string | undefined) || null;
   const mediaMimeType = (mediaObj?.mimetype as string | undefined) || (event.mimetype as string | undefined) || null;
   const mediaCaption = (event.caption as string | undefined) || null;
-  const fileName = (event.filename as string | undefined) || null;
-  const quotedMessageIdStr = (event.quotedMessageId as string | undefined) || null;
+  const fileName = (mediaObj?.filename as string | undefined) || (event.filename as string | undefined) || null;
+  // OpenWA sends the quoted reference nested as `quotedMessage.id`.
+  const quotedMsg = (event.quotedMessage && typeof event.quotedMessage === 'object') ? (event.quotedMessage as Record<string, unknown>) : null;
+  const quotedMessageIdStr =
+    (quotedMsg?.id as string | undefined) ||
+    (event.quotedMessageId as string | undefined) ||
+    null;
 
   let quotedObjectId = null;
   if (quotedMessageIdStr) {
@@ -156,9 +208,11 @@ async function handleMessage(payload: WebhookPayload, eventType: string) {
 async function handleMessageAck(payload: WebhookPayload) {
   const event = (payload.data as WebhookPayload | undefined) || payload;
   const openwaMessageId = (event.messageId as string | undefined) || (event.id as string | undefined) || '';
-  const ack = (event.ack as string | undefined) ?? (event.status as string | undefined) ?? 'delivered';
+  // OpenWA sends a neutral `status` ('sent'|'delivered'|'read'|'failed') plus a
+  // legacy numeric `ack`. Prefer `status`; fall back to `ack`.
+  const raw = (event.status as string | undefined) ?? (event.ack as string | number | undefined) ?? 'delivered';
 
-  const statusMap: Record<string, string> = {
+  const statusMap: Record<string, MessageStatus> = {
     '1': 'sent',
     '2': 'delivered',
     '3': 'read',
@@ -167,14 +221,12 @@ async function handleMessageAck(payload: WebhookPayload) {
     delivered: 'delivered',
     read: 'read',
     failed: 'failed',
+    played: 'read',
   };
 
-  const status = statusMap[String(ack)] || 'delivered';
+  const status = statusMap[String(raw)] || 'delivered';
 
-  await WhatsAppMessage.updateOne(
-    { openwaMessageId },
-    { $set: { status, eventType: 'message.ack' } }
-  );
+  await advanceMessageStatus(openwaMessageId, status);
 
   broadcastEvent('message.ack', { openwaMessageId, status });
 }
@@ -187,8 +239,9 @@ async function handleReaction(payload: WebhookPayload) {
   if (openwaMessageId) {
     await WhatsAppMessage.updateOne(
       { openwaMessageId },
-      { $set: { 'metadata.reaction': reaction, eventType: 'message.reaction' } }
+      { $set: { 'metadata.reaction': reaction } }
     );
+    broadcastEvent('message.reaction', { openwaMessageId, reaction });
   }
 }
 
@@ -230,16 +283,20 @@ async function handleMessageFailed(payload: WebhookPayload) {
   const errorText = (event.error as string | undefined) || (event.message as string | undefined) || 'Unknown error';
 
   if (openwaMessageId) {
-    await WhatsAppMessage.updateOne(
-      { openwaMessageId },
-      { $set: { status: 'failed', 'metadata.error': errorText, eventType: 'message.failed' } }
-    );
+    await advanceMessageStatus(openwaMessageId, 'failed', { 'metadata.error': errorText });
+    broadcastEvent('message.failed', { openwaMessageId, error: errorText });
   }
 }
 
 async function handleMessageRevoked(payload: WebhookPayload) {
   const event = (payload.data as WebhookPayload | undefined) || payload;
-  const openwaMessageId = (event.messageId as string | undefined) || (event.id as string | undefined) || '';
+  // On some engines the revoke notification carries its own id; `revokedId`
+  // points at the ORIGINAL message that was deleted.
+  const openwaMessageId =
+    (event.revokedId as string | undefined) ||
+    (event.messageId as string | undefined) ||
+    (event.id as string | undefined) ||
+    '';
 
   if (openwaMessageId) {
     await WhatsAppMessage.updateOne(
@@ -250,12 +307,30 @@ async function handleMessageRevoked(payload: WebhookPayload) {
   }
 }
 
+async function handleMessageEdited(payload: WebhookPayload) {
+  const event = (payload.data as WebhookPayload | undefined) || payload;
+  const openwaMessageId = (event.messageId as string | undefined) || (event.id as string | undefined) || '';
+  const newBody =
+    (event.body as string | undefined) ??
+    (event.text as string | undefined) ??
+    (event.newBody as string | undefined) ??
+    '';
+
+  if (openwaMessageId) {
+    await WhatsAppMessage.updateOne(
+      { openwaMessageId },
+      { $set: { body: newBody, 'metadata.edited': true } }
+    );
+    broadcastEvent('message.edited', { openwaMessageId, body: newBody });
+  }
+}
+
 async function handleMessageUpdated(payload: WebhookPayload) {
   const event = (payload.data as WebhookPayload | undefined) || payload;
   const openwaMessageId = (event.messageId as string | undefined) || (event.id as string | undefined) || '';
-  const ack = (event.ack as string | undefined) ?? (event.status as string | undefined) ?? 'delivered';
+  const raw = (event.status as string | undefined) ?? (event.ack as string | number | undefined) ?? 'delivered';
 
-  const statusMap: Record<string, string> = {
+  const statusMap: Record<string, MessageStatus> = {
     '1': 'sent',
     '2': 'delivered',
     '3': 'read',
@@ -265,10 +340,10 @@ async function handleMessageUpdated(payload: WebhookPayload) {
     read: 'read',
     failed: 'failed',
   };
-  const status = statusMap[String(ack)] || 'delivered';
+  const status = statusMap[String(raw)] || 'delivered';
 
   if (openwaMessageId) {
-    await WhatsAppMessage.updateOne({ openwaMessageId }, { $set: { status, eventType: 'message.updated' } });
+    await advanceMessageStatus(openwaMessageId, status);
     broadcastEvent('message.updated', { openwaMessageId, status });
   }
 }
@@ -315,6 +390,7 @@ const eventHandlers: Record<string, (payload: WebhookPayload, eventType: string)
   'message.received': handleMessage,
   'message.sent': handleMessage,
   'message.updated': handleMessageUpdated,
+  'message.edited': handleMessageEdited,
   'message.ack': handleMessageAck,
   'message.reaction': handleReaction,
   'message.failed': handleMessageFailed,
@@ -373,6 +449,7 @@ export async function POST(req: NextRequest) {
     }
 
     const eventType =
+      (req.headers.get('x-openwa-event') || undefined) ||
       (payload.event as string | undefined) ||
       (payload.type as string | undefined) ||
       (payload.eventType as string | undefined) ||
@@ -384,9 +461,27 @@ export async function POST(req: NextRequest) {
       (payload.messageId as string | undefined) ||
       null;
 
-    // Idempotency guard: reject replayed events (unique openwaMessageId + eventType).
-    if (messageId && (await isDuplicateEvent(messageId, eventType))) {
-      return NextResponse.json({ received: true, duplicate: true });
+    // Idempotency: dedup on OpenWA's per-occurrence idempotency key (stable across
+    // retries of the SAME event, distinct across genuinely different occurrences
+    // such as a message's delivered ack vs. its later read ack). Prefer the
+    // authoritative header, then the mirrored body field, then a best-effort
+    // fallback for non-OpenWA/manual callers. This atomic claim replaces the old
+    // messageId+eventType guard that silently dropped later acks.
+    const idempotencyKey =
+      req.headers.get('x-openwa-idempotency-key') ||
+      (payload.idempotencyKey as string | undefined) ||
+      (req.headers.get('x-openwa-delivery-id') || (payload.deliveryId as string | undefined)) ||
+      (messageId ? `${messageId}:${eventType}` : '');
+
+    if (idempotencyKey) {
+      const isNew = await claimWebhookEvent(idempotencyKey, {
+        event: eventType,
+        deliveryId: req.headers.get('x-openwa-delivery-id') || (payload.deliveryId as string | undefined) || undefined,
+        sessionId: (payload.sessionId as string | undefined) || undefined,
+      });
+      if (!isNew) {
+        return NextResponse.json({ received: true, duplicate: true });
+      }
     }
 
     let handled = false;

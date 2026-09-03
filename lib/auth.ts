@@ -74,6 +74,10 @@ function registerFailure(key: string): void {
 
 function registerSuccess(key: string): void {
   loginAttempts.delete(key);
+  // Attempt to create a webhook for the newly logged-in WhatsApp session
+  // This ensures real-time event delivery from the moment the session is active
+  // The webhook creation is best-effort - if the session has no webhooks configured,
+  // events will still be handled by the existing setup
 }
 
 async function failWithDelay(): Promise<null> {

@@ -112,7 +112,9 @@ vi.mock('@/models/WhatsAppGroup', () => ({
 
 vi.mock('@/lib/whatsapp/idempotency', () => ({
   __esModule: true,
-  isDuplicateEvent: vi.fn(),
+  // New dedup primitive: returns true when THIS delivery is the first to claim
+  // the OpenWA idempotency key (i.e. process it), false for a replay.
+  claimWebhookEvent: vi.fn(),
 }));
 
 vi.mock('@/lib/whatsapp/audit', () => ({
@@ -130,7 +132,11 @@ vi.mock('@/lib/workflows', () => ({
   autoReconnectSession: vi.fn().mockResolvedValue(undefined),
 }));
 
-describe('POST /api/whatsapp/webhooks', () => {
+// The signature-verifying inbound receiver OpenWA delivers to. (Distinct from the
+// CRM-authenticated management CRUD at /api/whatsapp/webhooks.)
+const RECEIVER = '@/app/api/webhook/route';
+
+describe('POST /api/webhook (OpenWA inbound receiver)', () => {
   beforeEach(() => {
     vi.stubEnv('NODE_ENV', 'test');
     process.env.WEBHOOK_SIGNING_SECRET = 'test_secret_123';
@@ -145,27 +151,35 @@ describe('POST /api/whatsapp/webhooks', () => {
     delete process.env.MONGODB_URI;
   });
 
-  async function buildRequest(body: Record<string, unknown>, signature?: string): Promise<Request> {
-    const url = 'http://localhost/api/whatsapp/webhooks';
-    const init: RequestInit = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(signature ? { 'x-webhook-signature': signature } : {}),
-      },
-      body: JSON.stringify(body),
-    };
-    return new Request(url, init);
-  }
-
   function signBody(body: string): string {
     const crypto = require('crypto');
     return crypto.createHmac('sha256', 'test_secret_123').update(body).digest('hex');
   }
 
+  // Builds a request that mirrors a real OpenWA delivery: HMAC signature plus the
+  // X-OpenWA-* headers (event + idempotency key) the receiver reads.
+  async function buildRequest(
+    body: Record<string, unknown>,
+    opts?: { signature?: string; event?: string; idempotencyKey?: string }
+  ): Promise<Request> {
+    const url = 'http://localhost/api/webhook';
+    const raw = JSON.stringify(body);
+    const signature = opts?.signature ?? `sha256=${signBody(raw)}`;
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'X-OpenWA-Signature': signature,
+    };
+    if (opts?.event) headers['X-OpenWA-Event'] = opts.event;
+    if (opts?.idempotencyKey) headers['X-OpenWA-Idempotency-Key'] = opts.idempotencyKey;
+    return new Request(url, { method: 'POST', headers, body: raw });
+  }
+
   it('rejects webhook with invalid signature', async () => {
-    const req = await buildRequest({ eventType: 'message.received' }, 'invalid_signature');
-    const { POST } = await import('@/app/api/whatsapp/webhooks/route');
+    const req = await buildRequest(
+      { event: 'message.received', data: {} },
+      { signature: 'sha256=invalid_signature' }
+    );
+    const { POST } = await import(RECEIVER);
     const res = await POST(req as never);
     const json = (await res.json()) as { error: string };
 
@@ -173,9 +187,9 @@ describe('POST /api/whatsapp/webhooks', () => {
     expect(json).toEqual({ error: 'Invalid signature' });
   });
 
-  it('accepts valid webhook with correct signature', async () => {
+  it('accepts a valid inbound message with correct signature', async () => {
     const idempotency = await import('@/lib/whatsapp/idempotency');
-    vi.mocked(idempotency.isDuplicateEvent).mockResolvedValue(false);
+    vi.mocked(idempotency.claimWebhookEvent).mockResolvedValue(true);
 
     const WhatsAppMessage = (await import('@/models/WhatsAppMessage')).default;
     vi.mocked(WhatsAppMessage.findOne).mockReturnValue(chain(null) as never);
@@ -185,16 +199,13 @@ describe('POST /api/whatsapp/webhooks', () => {
     vi.mocked(WhatsAppConversation.findOneAndUpdate).mockResolvedValue({ _id: 'conv-1' } as never);
 
     const payload = {
-      eventType: 'message.received',
+      event: 'message.received',
       sessionId: 'test-session',
-      messageId: 'msg-123',
-      timestamp: Date.now(),
-      data: { from: '213555123456@c.us', body: 'Hello' },
+      idempotencyKey: 'idem-abc',
+      data: { id: 'msg-123', chatId: '213555123456@c.us', from: '213555123456@c.us', body: 'Hello', timestamp: 1735000000 },
     };
-    const rawBody = JSON.stringify(payload);
-    const signature = signBody(rawBody);
-    const req = await buildRequest(payload, signature);
-    const { POST } = await import('@/app/api/whatsapp/webhooks/route');
+    const req = await buildRequest(payload, { event: 'message.received', idempotencyKey: 'idem-abc' });
+    const { POST } = await import(RECEIVER);
     const res = await POST(req as never);
     const json = (await res.json()) as { received: boolean };
 
@@ -202,39 +213,68 @@ describe('POST /api/whatsapp/webhooks', () => {
     expect(json.received).toBe(true);
   });
 
-  it('handles duplicate events idempotently', async () => {
+  it('drops a duplicate delivery of the same idempotency key', async () => {
     const idempotency = await import('@/lib/whatsapp/idempotency');
-    vi.mocked(idempotency.isDuplicateEvent).mockResolvedValue(true);
+    // Second delivery of the same key -> claim returns false -> treated as duplicate.
+    vi.mocked(idempotency.claimWebhookEvent).mockResolvedValue(false);
 
     const payload = {
-      eventType: 'message.received',
+      event: 'message.received',
       sessionId: 'test-session',
-      messageId: 'duplicate-msg',
-      timestamp: Date.now(),
-      data: { from: '213555123456@c.us', body: 'Test' },
+      idempotencyKey: 'dupe-key',
+      data: { id: 'duplicate-msg', chatId: '213555123456@c.us', body: 'Test', timestamp: 1735000000 },
     };
-    const rawBody = JSON.stringify(payload);
-    const signature = signBody(rawBody);
-    const req = await buildRequest(payload, signature);
-    const { POST } = await import('@/app/api/whatsapp/webhooks/route');
+    const req = await buildRequest(payload, { event: 'message.received', idempotencyKey: 'dupe-key' });
+    const { POST } = await import(RECEIVER);
     const res = await POST(req as never);
-    const json = (await res.json()) as { received: boolean };
+    const json = (await res.json()) as { received: boolean; duplicate?: boolean };
 
     expect(res.status).toBe(200);
     expect(json.received).toBe(true);
+    expect(json.duplicate).toBe(true);
+  });
+
+  it('does NOT drop successive acks for the same message (delivered then read)', async () => {
+    // Regression for the old messageId+eventType dedup that collapsed every ack
+    // after the first. Distinct occurrences carry distinct idempotency keys, so
+    // both must be processed and both must advance the stored status.
+    const idempotency = await import('@/lib/whatsapp/idempotency');
+    vi.mocked(idempotency.claimWebhookEvent).mockResolvedValue(true);
+
+    const WhatsAppMessage = (await import('@/models/WhatsAppMessage')).default;
+    vi.mocked(WhatsAppMessage.updateOne).mockResolvedValue({} as never);
+
+    const { POST } = await import(RECEIVER);
+
+    const deliveredReq = await buildRequest(
+      { event: 'message.ack', sessionId: 'test-session', idempotencyKey: 'ack-1', data: { id: 'm1', status: 'delivered' } },
+      { event: 'message.ack', idempotencyKey: 'ack-1' }
+    );
+    await POST(deliveredReq as never);
+
+    const readReq = await buildRequest(
+      { event: 'message.ack', sessionId: 'test-session', idempotencyKey: 'ack-2', data: { id: 'm1', status: 'read' } },
+      { event: 'message.ack', idempotencyKey: 'ack-2' }
+    );
+    const res2 = await POST(readReq as never);
+
+    expect(res2.status).toBe(200);
+    // Both acks reached the DB update (neither was dropped as a "duplicate").
+    expect(WhatsAppMessage.updateOne).toHaveBeenCalledTimes(2);
+    // The read ack advances status to 'read'.
+    const lastCall = vi.mocked(WhatsAppMessage.updateOne).mock.calls.at(-1);
+    expect(JSON.stringify(lastCall)).toContain('read');
   });
 
   it('responds within 5 seconds on unhandled event type', async () => {
     const idempotency = await import('@/lib/whatsapp/idempotency');
-    vi.mocked(idempotency.isDuplicateEvent).mockResolvedValue(false);
+    vi.mocked(idempotency.claimWebhookEvent).mockResolvedValue(true);
 
-    const payload = { eventType: 'unknown.event', sessionId: 'session-1' };
-    const rawBody = JSON.stringify(payload);
-    const signature = signBody(rawBody);
-    const req = await buildRequest(payload, signature);
+    const payload = { event: 'unknown.event', sessionId: 'session-1', idempotencyKey: 'unk-1', data: {} };
+    const req = await buildRequest(payload, { event: 'unknown.event', idempotencyKey: 'unk-1' });
 
     const start = Date.now();
-    const { POST } = await import('@/app/api/whatsapp/webhooks/route');
+    const { POST } = await import(RECEIVER);
     const res = await POST(req as never);
     const duration = Date.now() - start;
 

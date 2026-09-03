@@ -1,16 +1,16 @@
-# Graph Report - BizTrack-CRM  (2026-08-12)
+# Graph Report - BizTrack-CRM  (2026-09-02)
 
 ## Corpus Check
-- 853 files · ~847,142 words
+- 858 files · ~852,006 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 7227 nodes · 12111 edges · 542 communities (451 shown, 91 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 27 edges (avg confidence: 0.69)
+- 7284 nodes · 12085 edges · 552 communities (449 shown, 103 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.68)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `660f87c9`
+- Built from commit: `3d4e9bc7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -379,6 +379,7 @@
 - API Contract: Users
 - phone.ts
 - product.ts
+- webhooks.test.ts
 - AppCard.tsx
 - create-skill.mjs
 - Plan
@@ -401,20 +402,20 @@
 - Dependencies & Execution Order
 - audit.ts
 - webhooks.ts
+- Send Image Message
 - Progress
-- Progress
-- Progress
+- Send Audio Message
 - Work State
-- 📋 Custom Instructions
-- 🎯 Agent Skills
+- Send Document Message
+- Send Contact Message
 - Fixes Applied
-- MASTER BUG REGISTRY
+- Reply to Message
 - PROMPT E — Analytics: Dead Pipeline, $sort Types, Dark Mode
-- README.md
+- Send Bulk Messages
 - Task 2 — Survey Type Builder Page
 - Bug #1 — 403 Forbidden on /api/users?roles=CC%2CCOMMERCIAL&isActive=true for COMMERCIAL role
 - 10. Database Index Summary
-- 4. Analytics Service Audit (`surveyAnalytics.ts` — 514 LOC)
+- useImport.ts
 - 9. Issues & Recommendations
 - Assistant (Build · DeepSeek V4 Flash Free · 14.7s)
 - Work State
@@ -435,9 +436,9 @@
 - Create a Session
 - Request Pairing Code
 - Mark Chat as Read
-- Mark Chat as Unread
-- Delete a Chat
-- Send Chat Presence
+- Get Message History
+- Fetch Live Chat History
+- Get Batch Status
 - List All Sessions
 - Example Interactions
 - speckit.implement.agent.md
@@ -475,12 +476,12 @@
 - API Contract: Sessions
 - Phase 15: User Story 8 (UI) — Business Grid & Detail Pages
 - Implementation Strategy
-- Note.ts
+- bridgeWhatsAppSession
 - WhatsAppChannel.ts
-- WhatsAppDeliveryFailure.ts
-- WhatsAppInstalledPlugin.ts
-- WhatsAppLabel.ts
-- WhatsAppTemplate.ts
+- Channels / Newsletters
+- Templates
+- Webhook Event Reference
+- audit.ts
 - bcryptjs
 - @dnd-kit/utilities
 - graphify.js
@@ -492,13 +493,13 @@
 - web-push
 - exceljs
 - next-env.d.ts
-- Core Concepts
-- Rate Limiting & Best Practices
+- Phase 2: Core Messaging (Week 1-2)
+- Phase 3: Advanced Features (Week 2)
 - List All Sessions
 - route.ts
 - route.ts
-- Error Handling
-- SocialPostComment.ts
+- Core Concepts
+- Rate Limiting & Best Practices
 - @radix-ui/react-tabs
 - Send Chat Presence
 - Get Session by ID
@@ -514,14 +515,23 @@
 - Get Session Groups
 - Get Active Chats
 - Session Statistics Overview
+- ImportBatch.ts
+- Error Handling
+- Note.ts
+- SocialPostComment.ts
+- WhatsAppDeliveryFailure.ts
+- WhatsAppInstalledPlugin.ts
+- WhatsAppProduct.ts
+- WhatsAppTemplate.ts
+- WhatsAppChat.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `errorResponse()` - 404 edges
+1. `errorResponse()` - 402 edges
 2. `successResponse()` - 397 edges
-3. `requireAuth()` - 374 edges
-4. `connectDB()` - 303 edges
+3. `requireAuth()` - 372 edges
+4. `connectDB()` - 298 edges
 5. `OpenWAClient` - 138 edges
-6. `openwa` - 128 edges
+6. `openwa` - 127 edges
 7. `createAuditLog()` - 123 edges
 8. `AgentSessionService` - 112 edges
 9. `New session - 2026-07-09T11:18:13.115Z` - 111 edges
@@ -532,21 +542,21 @@
   app/(dashboard)/audit/page.tsx → types/index.ts
 - `AuditPage()` --indirect_call--> `TargetType`  [INFERRED]
   app/(dashboard)/audit/page.tsx → types/index.ts
-- `BusinessToolbar()` --indirect_call--> `BusinessStatus`  [INFERRED]
-  app/(dashboard)/businesses/components/BusinessToolbar.tsx → types/index.ts
+- `Skeleton()` --calls--> `cn()`  [EXTRACTED]
+  app/(dashboard)/businesses/[id]/page.tsx → lib/utils.ts
 - `EnhancedKpiCard()` --calls--> `cn()`  [EXTRACTED]
   app/(dashboard)/performance/page.tsx → lib/utils.ts
-- `Skeleton()` --calls--> `cn()`  [EXTRACTED]
-  app/(dashboard)/workers/[id]/page.tsx → lib/utils.ts
+- `ToggleItem()` --calls--> `cn()`  [EXTRACTED]
+  app/(dashboard)/settings/components/NotificationsSection.tsx → lib/utils.ts
 
 ## Import Cycles
 - 3-file cycle: `components/whatsapp/index.ts -> components/whatsapp/organisms/index.ts -> components/whatsapp/organisms/InlineWhatsAppChat.tsx -> components/whatsapp/index.ts`
 
-## Communities (542 total, 91 thin omitted)
+## Communities (552 total, 103 thin omitted)
 
 ### Community 0 - "errorResponse"
-Cohesion: 0.03
-Nodes (196): POST(), POST(), POST(), DELETE(), PATCH(), POST(), POST(), GET() (+188 more)
+Cohesion: 0.04
+Nodes (144): GET(), GET(), DELETE(), GET(), POST(), GET(), GET(), POST() (+136 more)
 
 ### Community 1 - "schemas.ts"
 Cohesion: 0.01
@@ -562,47 +572,47 @@ Nodes (106): Architecture Verification, Assistant (Build · DeepSeek V4 Flash Fr
 
 ### Community 4 - "types.ts"
 Cohesion: 0.02
-Nodes (118): AddLabelRequest, ApiKey, AuditLog, AvailableEngine, BatchError, BatchStatusResponse, BulkMessageItem, BulkMessageOptions (+110 more)
+Nodes (117): AddLabelRequest, ApiKey, AvailableEngine, BatchError, BatchStatusResponse, BulkMessageItem, BulkMessageOptions, CatalogInfo (+109 more)
 
 ### Community 5 - "CreateCommercialModal.tsx"
-Cohesion: 0.06
-Nodes (40): commercialsPageClasses, CommercialGrid(), CommercialGridProps, CommercialHeader(), CommercialHeaderProps, CommercialSearch(), CommercialSearchProps, CreateCommercialModal() (+32 more)
+Cohesion: 0.17
+Nodes (15): commercialsPageClasses, CommercialGrid(), CommercialGridProps, CommercialHeader(), CommercialHeaderProps, CommercialSearch(), CommercialSearchProps, CreateCommercialModal() (+7 more)
 
 ### Community 8 - "index.ts"
-Cohesion: 0.16
-Nodes (13): CatalogService, ChannelsService, ContactsService, GroupsService, LabelsService, PluginConfig, PluginsService, StatusService (+5 more)
+Cohesion: 0.11
+Nodes (20): AgentSession, BulkJobData, CatalogService, ChannelsService, ContactsService, GroupsService, LabelsService, PluginConfig (+12 more)
 
 ### Community 9 - "index.ts"
-Cohesion: 0.05
-Nodes (43): ActivityEvent, ActivityEventType, ActivityTimeline(), ActivityTimelineProps, eventConfig, FilterButton(), groupEventsByDate(), TimelineEvent() (+35 more)
+Cohesion: 0.04
+Nodes (42): ButtonGroup(), ButtonGroupProps, ButtonSize, ButtonVariant, EnhancedButton, EnhancedButtonProps, IconButton, IconButtonProps (+34 more)
 
 ### Community 10 - "createNotification"
 Cohesion: 0.16
-Nodes (18): notificationsClasses, NotificationsClassKey, EmptyNotifications(), EmptyNotificationsProps, NotificationCard(), NotificationCardProps, NotificationFiltersBar(), NotificationFiltersBarProps (+10 more)
+Nodes (20): notificationsClasses, NotificationsClassKey, EmptyNotifications(), EmptyNotificationsProps, NotificationCard(), NotificationCardProps, NotificationFiltersBar(), NotificationFiltersBarProps (+12 more)
 
 ### Community 11 - "route.ts"
-Cohesion: 0.06
-Nodes (37): GET(), eventHandlers, handleContactUpdate(), handleGroupEvent(), handleMessage(), handleMessageAck(), handleMessageRevoked(), handleMessageUpdated() (+29 more)
+Cohesion: 0.12
+Nodes (15): advanceMessageStatus(), eventHandlers, handleMessage(), handleMessageAck(), handleMessageFailed(), handleMessageUpdated(), handleReaction(), MessageStatus (+7 more)
 
 ### Community 12 - "devDependencies"
 Cohesion: 0.06
 Nodes (33): eslint, eslint-config-next, devDependencies, eslint, eslint-config-next, postcss, supertest, tailwindcss (+25 more)
 
 ### Community 13 - "index.ts"
-Cohesion: 0.06
-Nodes (49): POST(), GET(), isValidObjectId(), POST(), ALLOWED_TYPES, GET(), POST(), DELETE() (+41 more)
+Cohesion: 0.15
+Nodes (24): handleCallAccepted(), handleCallMissed(), handleCallReceived(), handleCallRejected(), handleGroupJoin(), handleGroupJoinRequest(), handleGroupLeave(), handleGroupUpdate() (+16 more)
 
 ### Community 14 - "route.ts"
-Cohesion: 0.31
-Nodes (12): extractOpenwaBody(), extractOpenwaChatId(), extractOpenwaFromMe(), extractOpenwaMedia(), extractOpenwaMessageId(), extractOpenwaMessageType(), extractOpenwaQuotedId(), extractOpenwaTimestamp() (+4 more)
+Cohesion: 0.10
+Nodes (19): 10. CRM PM2 Ecosystem Config, 11. CRM Nginx Config (reverse proxy to PM2), 12. Full VPS Verification Checklist (UPDATED), 1. Directory Structure, 2. PM2 Ecosystem Config (`/var/www/openwa/ecosystem.config.js`), 3. Nginx Config (`/etc/nginx/sites-available/openwa`), 4. Verify Connectivity, 5. PM2 Process Check (+11 more)
 
 ### Community 15 - "apiFetch"
-Cohesion: 0.14
-Nodes (25): ClientDetailPage(), PurchaseItem, statusColors, ImportPage(), useUpdateBusiness(), useClientDetail(), useAddContactNote(), useContactHistory() (+17 more)
+Cohesion: 0.13
+Nodes (27): ClientDetailPage(), PurchaseItem, statusColors, ImportPage(), useBusinessDetail(), useUpdateBusiness(), useClientDetail(), useAddContactNote() (+19 more)
 
 ### Community 16 - "useAgentSession"
-Cohesion: 0.09
-Nodes (26): StatusFilter, WhatsAppBusinessesPage(), NewCampaignPage(), Recipient, Client, StatusFilter, WhatsAppClientsPage(), CheckResult (+18 more)
+Cohesion: 0.08
+Nodes (31): StatusFilter, WhatsAppBusinessesPage(), NewCampaignPage(), Recipient, Campaign, CampaignsPage(), formatDate(), statusChip() (+23 more)
 
 ### Community 17 - "AssignModal.tsx"
 Cohesion: 0.02
@@ -613,12 +623,12 @@ Cohesion: 0.02
 Nodes (105): Assistant (Build · DeepSeek V4 Flash Free), Assistant (Build · DeepSeek V4 Flash Free · 106.9s), Assistant (Build · DeepSeek V4 Flash Free · 11.5s), Assistant (Build · DeepSeek V4 Flash Free · 12.7s), Assistant (Build · DeepSeek V4 Flash Free · 14.6s), Assistant (Build · DeepSeek V4 Flash Free · 158.9s), Assistant (Build · DeepSeek V4 Flash Free · 15.4s), Assistant (Build · DeepSeek V4 Flash Free · 175.4s) (+97 more)
 
 ### Community 19 - "utils.ts"
-Cohesion: 0.22
-Nodes (11): CommercialDetailPage(), BusinessItem(), DATE_RANGES, getPerformanceTier(), SessionItem(), Skeleton(), StatCard(), WorkerDetailPage() (+3 more)
+Cohesion: 0.19
+Nodes (13): workersPageClasses, CreateWorkerModal(), FormFieldProps, WorkerGrid(), WorkerGridProps, WorkerHeader(), WorkerHeaderProps, WorkerSearch() (+5 more)
 
 ### Community 20 - "SurveyTypeBuilder.tsx"
-Cohesion: 0.15
-Nodes (17): EditSurveyTypePage(), SurveyTypesPage(), QuestionStep, StepManager(), StepManagerProps, quickAddTypes, SurveyTypeBuilder(), SurveyTypeBuilderProps (+9 more)
+Cohesion: 0.08
+Nodes (32): EditSurveyTypePage(), OptionsEditor(), OptionsEditorProps, QuestionTypeSelect(), QuestionTypeSelectProps, typeLabels, QuestionStep, StepAssigner() (+24 more)
 
 ### Community 21 - "compilerOptions"
 Cohesion: 0.07
@@ -629,8 +639,8 @@ Cohesion: 0.02
 Nodes (104): 1. Why the previous implementation failed, 2. Files modified/created, 3. How the custom header checkbox works, Assistant (Build · DeepSeek V4 Flash Free · 10.9s), Assistant (Build · DeepSeek V4 Flash Free · 11.6s), Assistant (Build · DeepSeek V4 Flash Free · 11.7s), Assistant (Build · DeepSeek V4 Flash Free · 12.4s), Assistant (Build · DeepSeek V4 Flash Free · 12.9s) (+96 more)
 
 ### Community 23 - "auth.ts"
-Cohesion: 0.11
-Nodes (14): authConfig, RedirectRole, resolvePostLoginRedirect(), getAttemptKey(), getClientIp(), { handlers, auth, signIn, signOut }, loginAttempts, LoginAttemptState (+6 more)
+Cohesion: 0.18
+Nodes (5): getAttemptKey(), getClientIp(), { handlers, auth, signIn, signOut }, loginAttempts, LoginAttemptState
 
 ### Community 24 - "QuestionCard.tsx"
 Cohesion: 0.02
@@ -638,23 +648,19 @@ Nodes (104): Assistant (Build · DeepSeek V4 Flash Free · 100.5s), Assistant (B
 
 ### Community 25 - "index.ts"
 Cohesion: 0.03
-Nodes (90): GET(), parseBrowser(), parseDevice(), POST(), GET(), parseBrowser(), parseDevice(), POST() (+82 more)
+Nodes (103): GET(), GET(), POST(), GET(), POST(), GET(), POST(), GET() (+95 more)
 
 ### Community 26 - "BusinessGrid.tsx"
-Cohesion: 0.13
-Nodes (23): businessPageClasses, STATUS_BADGE_CLASSES, BusinessCard(), BusinessCardProps, BusinessCardSkeleton(), BusinessGrid(), BusinessGridProps, BusinessHeader() (+15 more)
-
-### Community 27 - "Providers.tsx"
-Cohesion: 0.19
-Nodes (9): geistMono, geistSans, metadata, ThemeProvider(), Providers(), splashClasses, SplashClassKey, SplashScreen() (+1 more)
+Cohesion: 0.11
+Nodes (27): businessPageClasses, STATUS_BADGE_CLASSES, BusinessCard(), BusinessCardProps, BusinessCardSkeleton(), BusinessGrid(), BusinessGridProps, BusinessHeader() (+19 more)
 
 ### Community 28 - "MessageBubble.tsx"
-Cohesion: 0.15
-Nodes (12): DateSeparator(), DateSeparatorProps, formatDateLabel(), MessageStatusIcon(), MessageStatusIconProps, bounce, TypingIndicatorProps, extractQuotedText() (+4 more)
+Cohesion: 0.11
+Nodes (18): DateSeparator(), DateSeparatorProps, formatDateLabel(), EmojiPickerProps, MessageStatusIcon(), MessageStatusIconProps, bounce, TypingIndicatorProps (+10 more)
 
 ### Community 29 - "Navbar.tsx"
-Cohesion: 0.15
-Nodes (17): POST(), DELETE(), isValidObjectId(), PATCH(), DELETE(), GET(), isValidObjectId(), PATCH() (+9 more)
+Cohesion: 0.13
+Nodes (20): DELETE(), isValidObjectId(), PATCH(), GET(), isValidObjectId(), POST(), DELETE(), GET() (+12 more)
 
 ### Community 30 - "env"
 Cohesion: 0.02
@@ -665,32 +671,28 @@ Cohesion: 0.04
 Nodes (52): Acceptance Criteria, Architecture Overview, Assistant (Build · DeepSeek V4 Flash Free · 10.4s), Assistant (Build · DeepSeek V4 Flash Free · 11.2s), Assistant (Build · DeepSeek V4 Flash Free · 2.7s), Assistant (Build · DeepSeek V4 Flash Free · 3.0s), Assistant (Build · DeepSeek V4 Flash Free · 3.1s), Assistant (Build · DeepSeek V4 Flash Free · 3.1s) (+44 more)
 
 ### Community 32 - "surveyAnalytics.ts"
-Cohesion: 0.21
-Nodes (10): ClientOption, NewSurveyPage(), SurveysPage(), ClientOption, SurveyResultDetailPage(), useCreateSurvey(), useSurveyDetail(), useSurveyResponse() (+2 more)
+Cohesion: 0.22
+Nodes (16): POST(), notifyAutoAbsent(), notifyClientAssigned(), notifyCommentAdded(), notifyImportComplete(), notifySessionExpired(), notifyStatusChanged(), notifySystemAlert() (+8 more)
 
 ### Community 33 - "template.service.ts"
-Cohesion: 0.11
-Nodes (20): extractVariables(), TemplateBubblePreview(), TemplatesPage(), typeMeta, extractVars(), interpolate(), Recipient, SendMode (+12 more)
+Cohesion: 0.15
+Nodes (13): extractVariables(), TemplateBubblePreview(), TemplatesPage(), typeMeta, Props, useTemplates(), interpolate(), TemplateService (+5 more)
 
 ### Community 34 - "index.ts"
-Cohesion: 0.11
-Nodes (15): EmojiPicker(), EmojiPickerProps, AttachmentPicker(), AttachmentPickerProps, ChatHeaderProps, ChatInputProps, ConversationListItem(), ConversationListItemProps (+7 more)
-
-### Community 35 - "route.ts"
-Cohesion: 0.09
-Nodes (11): commaSeparatedToArray, importRowSchema, importUploadSchema, INoteDocument, NoteSchema, IWhatsAppChannelDocument, WhatsAppChannelSchema, IWhatsAppInstalledPluginDocument (+3 more)
+Cohesion: 0.14
+Nodes (11): AttachmentPicker(), AttachmentPickerProps, ChatHeaderProps, ChatInputProps, ConversationListItem(), ConversationListItemProps, ConvItem, formatTime() (+3 more)
 
 ### Community 36 - "useSurveys.ts"
 Cohesion: 0.33
 Nodes (5): CRM Use Case, Get QR Code, Response `200 OK`, Session Lifecycle for CRM Integration, Sessions — WhatsApp Session Management
 
 ### Community 37 - "useUsers.ts"
-Cohesion: 0.15
-Nodes (17): ClientsPage(), WILAYA_CODES, CreateClientDialog(), CreateClientDialogProps, WILAYA_CODES, PromoteToClientDialog(), PromoteToClientDialogProps, useClients() (+9 more)
+Cohesion: 0.13
+Nodes (20): ClientsPage(), WILAYA_CODES, useWorkersPage(), WorkersPage(), CreateClientDialog(), CreateClientDialogProps, WILAYA_CODES, PromoteToClientDialog() (+12 more)
 
 ### Community 38 - "page.tsx"
-Cohesion: 0.15
-Nodes (18): ApiKeysPage(), ChatDetailPage(), MediaItem, Conversation, ConversationsPage(), MediaItem, InlineWhatsAppChat(), fmt() (+10 more)
+Cohesion: 0.17
+Nodes (16): ApiKeysPage(), ChatDetailPage(), MediaItem, Conversation, ConversationsPage(), MediaItem, EmojiPicker(), InlineWhatsAppChat() (+8 more)
 
 ### Community 39 - "upload.service.ts"
 Cohesion: 0.23
@@ -709,8 +711,8 @@ Cohesion: 0.27
 Nodes (7): CHART_COLORS, CHART_COLORS_ARRAY, EnhancedKpiCard(), EnhancedKpiCardProps, PerformancePage(), apiFetch(), useAnalytics()
 
 ### Community 43 - "page.tsx"
-Cohesion: 0.30
-Nodes (10): BusinessDetailPage(), getScoreColor(), STATUS_CONFIG, TimelineEvent, TimelineEventType, useBusinessDetail(), useAddComment(), useAddNote() (+2 more)
+Cohesion: 0.26
+Nodes (11): BusinessDetailPage(), getScoreColor(), Skeleton(), STATUS_CONFIG, TimelineEvent, TimelineEventType, ErrorState(), useAddComment() (+3 more)
 
 ### Community 44 - "AppButton"
 Cohesion: 0.30
@@ -721,48 +723,48 @@ Cohesion: 0.24
 Nodes (11): CallPopup(), INITIAL, INTEREST_OPTIONS, Outcome, toLabel(), apiFetch(), useLogCall(), callLogSchema (+3 more)
 
 ### Community 46 - "index.ts"
-Cohesion: 0.26
-Nodes (9): CampaignBuilder(), Props, Step, CATEGORIES, HIGHLIGHT_STYLE, TemplateEditor(), TemplateEditorProps, extractTemplateVars() (+1 more)
+Cohesion: 0.14
+Nodes (12): CampaignBuilder(), Step, ConversationListSidebarProps, ConvItem, Chat, ForwardModalProps, CATEGORIES, HIGHLIGHT_STYLE (+4 more)
 
 ### Community 47 - "cloudinary.ts"
 Cohesion: 0.25
 Nodes (11): useMessagingUpload(), UseMessagingUploadReturn, ALLOWED_EXTENSIONS, detectFileType(), MAX_FILE_SIZES, uploadFile(), UploadFileType, uploadMultipleFiles() (+3 more)
-
-### Community 48 - "SurveyType.ts"
-Cohesion: 0.19
-Nodes (7): BulkJobData, getBullQueue(), InMemoryBulkQueue, QueuedJob, startBulkWorker(), IWhatsAppBroadcastDocument, WhatsAppBroadcastSchema
 
 ### Community 49 - "dependencies"
 Cohesion: 0.06
 Nodes (33): ag-grid-community, bullmq, cloudinary, clsx, date-fns, @emotion/react, @emotion/styled, @hookform/resolvers (+25 more)
 
 ### Community 50 - "EmojiPicker.tsx"
-Cohesion: 0.11
-Nodes (17): persistOutboundMessage(), sendAudioBody, sendCatalogBody, sendContactBody, sendDeleteBody, sendDocumentBody, sendForwardBody, sendImageBody (+9 more)
+Cohesion: 0.31
+Nodes (12): extractOpenwaBody(), extractOpenwaChatId(), extractOpenwaFromMe(), extractOpenwaMedia(), extractOpenwaMessageId(), extractOpenwaMessageType(), extractOpenwaQuotedId(), extractOpenwaTimestamp() (+4 more)
 
 ### Community 51 - "Sidebar.tsx"
-Cohesion: 0.09
-Nodes (37): Skeleton(), settingsClasses, SettingsClassKey, AppearanceSection(), AppearanceSectionProps, DEFAULT_PREFERENCES, getVapidPublicKey(), NotificationPreferences (+29 more)
+Cohesion: 0.23
+Nodes (10): AppDataGridProps, GridFetchParams, GridFetchResult, RowAction, CustomBaseCheckbox(), SelectionContext, SelectionContextValue, useSelectionContext() (+2 more)
 
 ### Community 52 - "NotificationsSection.tsx"
-Cohesion: 0.31
-Nodes (6): SurveyResultsPage(), FilterValues, ResultsFilterDialog(), ResultsFilterDialogProps, useSurveyResultDetail(), useSurveyResults()
+Cohesion: 0.33
+Nodes (3): commaSeparatedToArray, importRowSchema, importUploadSchema
 
 ### Community 53 - "useAppSnackbar.ts"
 Cohesion: 0.04
 Nodes (44): Additional Resources, API Architecture Patterns, Application Architectures, Architectural Best Practices, Architecture & Patterns Reference, Build Optimization, Bundle Splitting, Client-Side Rendering (CSR) (+36 more)
 
 ### Community 54 - "useWhatsAppStatus.ts"
-Cohesion: 0.13
-Nodes (14): ConversationListSidebarProps, ConvItem, Chat, ForwardModalProps, WhatsAppStatusCell(), WhatsAppStatusCellProps, CachedStatus, getCachedStatus() (+6 more)
+Cohesion: 0.24
+Nodes (10): WhatsAppStatusCell(), WhatsAppStatusCellProps, CachedStatus, getCachedStatus(), normalizePhone(), setCachedStatus(), statusCache, useWhatsAppStatus() (+2 more)
 
 ### Community 55 - "idGen.ts"
 Cohesion: 0.04
 Nodes (44): Acceptance Criteria, Assistant (Build · DeepSeek V4 Flash Free · 119.1s), Assistant (Build · DeepSeek V4 Flash Free · 12.5s), Assistant (Build · DeepSeek V4 Flash Free · 147.1s), Assistant (Build · DeepSeek V4 Flash Free · 3.2s), Assistant (Build · DeepSeek V4 Flash Free · 3.6s), Assistant (Build · DeepSeek V4 Flash Free · 3.6s), Assistant (Build · DeepSeek V4 Flash Free · 3.7s) (+36 more)
 
 ### Community 56 - "AppTabs.tsx"
-Cohesion: 0.32
-Nodes (8): AppTab(), AppTabProps, AppTabPanel(), AppTabPanelProps, AppTabs(), AppTabsProps, TabItem, AppUI
+Cohesion: 0.36
+Nodes (7): AppTab(), AppTabProps, AppTabPanel(), AppTabPanelProps, AppTabs(), AppTabsProps, TabItem
+
+### Community 57 - "index.tsx"
+Cohesion: 0.07
+Nodes (36): GET(), parseBrowser(), parseDevice(), POST(), GET(), parseBrowser(), parseDevice(), POST() (+28 more)
 
 ### Community 58 - "FilterDialog.tsx"
 Cohesion: 0.29
@@ -820,21 +822,17 @@ Nodes (9): AuditLogsParams, ChannelMessagesParams, ChatHistoryParams, ListAllWeb
 Cohesion: 0.22
 Nodes (6): files, fs, instructionsDir, path, skillsDir, srcSkills
 
-### Community 75 - "route.ts"
-Cohesion: 0.05
-Nodes (50): GET(), GET(), commentSchema, GET(), POST(), GET(), GET(), GET() (+42 more)
-
 ### Community 76 - "page.tsx"
-Cohesion: 0.05
-Nodes (45): noteSchema, CampaignRecipient, forwardSchema, reactSchema, replySchema, sendAudioSchema, sendBulkSchema, sendCatalogSchema (+37 more)
+Cohesion: 0.04
+Nodes (113): commentSchema, noteSchema, POST(), CampaignRecipient, POST(), POST(), resolveSession(), sendBulkSchema (+105 more)
 
 ### Community 78 - "InMemoryBulkQueue"
 Cohesion: 0.05
 Nodes (42): Check Plugin Health, CRM Use Case, CRM Use Case, CRM Use Case, CRM Use Case, CRM Use Case, CRM Use Case, CRM Use Case (+34 more)
 
 ### Community 79 - "client.ts"
-Cohesion: 0.32
-Nodes (8): AppSnackbar(), ShowCustomSnackbarOptions, ShowSnackbarOptions, SnackbarMessage, SnackbarSeverity, SnackbarStore, useAppSnackbar, useSnackbarStore
+Cohesion: 0.27
+Nodes (9): AppSnackbar(), ShowCustomSnackbarOptions, ShowSnackbarOptions, SnackbarMessage, SnackbarSeverity, SnackbarStore, useAppSnackbar, useSnackbarStore (+1 more)
 
 ### Community 81 - "AppAvatar.tsx"
 Cohesion: 0.43
@@ -885,8 +883,8 @@ Cohesion: 0.33
 Nodes (5): dateRangeSchema, objectIdSchema, paginationSchema, sortOrderSchema, wilayaCodeSchema
 
 ### Community 95 - "route.ts"
-Cohesion: 0.33
-Nodes (5): createProductSchema, productQuerySchema, updateProductSchema, variationGroupSchema, variationOptionSchema
+Cohesion: 0.18
+Nodes (11): Client, StatusFilter, WhatsAppClientsPage(), extractVars(), interpolate(), Recipient, SendMode, SendTemplateModal() (+3 more)
 
 ### Community 96 - "page.tsx"
 Cohesion: 0.05
@@ -905,36 +903,40 @@ Cohesion: 0.40
 Nodes (3): Session, statusColors, statusLabels
 
 ### Community 100 - "AppAlert"
-Cohesion: 0.60
-Nodes (4): Campaign, CampaignsPage(), formatDate(), statusChip()
+Cohesion: 0.29
+Nodes (6): POST(), registerWebhook(), isSelfHostedWebhook(), POST(), env, getWebhookReceiverUrl()
 
 ### Community 101 - "AppAutocomplete.tsx"
 Cohesion: 0.07
-Nodes (32): CommentThreadProps, LivePostData, LivePostPreviewProps, PostFormProps, PostFormState, STATUS_CONFIG, reviewerName(), VersionTimeline() (+24 more)
+Nodes (31): CommentThreadProps, LivePostData, LivePostPreviewProps, PostFormProps, PostFormState, STATUS_CONFIG, reviewerName(), VersionTimeline() (+23 more)
+
+### Community 103 - "AppCard.tsx"
+Cohesion: 0.33
+Nodes (7): editBusinessClasses, EditBusinessClassKey, EditBusinessModal(), EditBusinessModalProps, FormData, statusOptions, IBusiness
 
 ### Community 104 - "AppCheckbox.tsx"
-Cohesion: 0.16
-Nodes (11): EXPORT_FIELDS, ExportDialog(), ImportErrorItem, ImportResultData, ImportWizard(), apiFetch(), useImportBatches(), useExport() (+3 more)
+Cohesion: 0.13
+Nodes (15): AppSelect, AppSelectProps, SelectOption, AssignModal(), EXPORT_FIELDS, ExportDialog(), ImportErrorItem, ImportResultData (+7 more)
 
 ### Community 105 - "AppChip.tsx"
-Cohesion: 0.21
-Nodes (9): MediaOptions, MessageService, TextOptions, handleAppointmentReminder(), resendFailedMessage(), handleOrderConfirmation(), handlePrescriptionRefill(), IWhatsAppMessageLogDocument (+1 more)
+Cohesion: 0.05
+Nodes (38): GET(), isValidObjectId(), GET(), resolveSession(), tsToMs(), normalize(), POST(), sendAudioSchema (+30 more)
 
 ### Community 107 - "route.ts"
-Cohesion: 0.12
-Nodes (18): OptionsEditor(), OptionsEditorProps, QuestionTypeSelect(), QuestionTypeSelectProps, typeLabels, QuestionStep, StepAssigner(), StepAssignerProps (+10 more)
+Cohesion: 0.20
+Nodes (12): DELETE(), GET(), isValidObjectId(), PATCH(), GET(), POST(), genProductId(), createProductSchema (+4 more)
 
 ### Community 108 - "route.ts"
 Cohesion: 0.06
 Nodes (35): Assistant (Build · DeepSeek V4 Flash Free · 13.0s), Assistant (Build · DeepSeek V4 Flash Free · 13.2s), Assistant (Build · DeepSeek V4 Flash Free · 14.5s), Assistant (Build · DeepSeek V4 Flash Free · 14.6s), Assistant (Build · DeepSeek V4 Flash Free · 2.5s), Assistant (Build · DeepSeek V4 Flash Free · 3.0s), Assistant (Build · DeepSeek V4 Flash Free · 3.0s), Assistant (Build · DeepSeek V4 Flash Free · 3.1s) (+27 more)
 
+### Community 109 - "AppSlider.tsx"
+Cohesion: 0.25
+Nodes (7): navbarClasses, NavbarClassKey, notificationBellClasses, NotificationBellClassKey, NotificationBell(), NotificationBellProps, INotification
+
 ### Community 111 - "AppTextField"
 Cohesion: 0.06
 Nodes (34): Agent Session Service, Architecture Overview, Authentication, Base Configuration, Check if a Phone Number is on WhatsApp, Common Error Codes, Contact Verification, CRM Service Configuration (+26 more)
-
-### Community 112 - "AppTooltip.tsx"
-Cohesion: 0.60
-Nodes (3): AppSelect, AppSelectProps, SelectOption
 
 ### Community 114 - "xlsx"
 Cohesion: 0.50
@@ -965,12 +967,8 @@ Cohesion: 0.17
 Nodes (18): AnalyticsFilter, buildChoiceDistribution(), buildSurveyIds(), computeAverage(), findMostCommon(), getQuestionAnalytics(), getQuestionAnalyticsForSurvey(), getRatingDistribution() (+10 more)
 
 ### Community 131 - "WhatsAppBroadcast.ts"
-Cohesion: 0.10
-Nodes (31): GET(), POST(), DELETE(), GET(), isValidObjectId(), PATCH(), POST(), POST() (+23 more)
-
-### Community 133 - "migrate-phone-to-array.ts"
-Cohesion: 0.23
-Nodes (9): ContactService, revokeOldApiKey(), rotateApiKey(), handleBulkCampaign(), handleNewPatientOnboarding(), verifyNumbersBeforeCampaign(), handlePharmacyLocator(), syncProfilePicture() (+1 more)
+Cohesion: 0.08
+Nodes (37): GET(), isValidObjectId(), POST(), ALLOWED_TYPES, POST(), AUTHOR_POPULATE, GET(), POST() (+29 more)
 
 ### Community 135 - "AGENTS.md"
 Cohesion: 0.06
@@ -1036,13 +1034,9 @@ Nodes (18): 08.1 Label Routes, 08 — LABELS & CHANNELS, 16.1 Performance Consid
 Cohesion: 0.09
 Nodes (22): Block a Contact, Check WhatsApp Registration, Contacts — Contact Management, CRM Use Case, CRM Use Case, CRM Use Case, CRM Use Case, CRM Use Case (+14 more)
 
-### Community 169 - "AppDrawer.tsx"
-Cohesion: 0.33
-Nodes (7): editBusinessClasses, EditBusinessClassKey, EditBusinessModal(), EditBusinessModalProps, FormData, statusOptions, IBusiness
-
 ### Community 171 - "@mui/x-data-grid"
-Cohesion: 0.09
-Nodes (22): maxDuration, maxDuration, buildCommand, devCommand, env, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET, CLOUDINARY_CLOUD_NAME (+14 more)
+Cohesion: 0.08
+Nodes (23): maxDuration, maxDuration, buildCommand, devCommand, env, AUTH_TRUST_HOST, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (+15 more)
 
 ### Community 172 - "nanoid"
 Cohesion: 0.09
@@ -1125,8 +1119,8 @@ Cohesion: 0.11
 Nodes (18): 4.10 `GET /api/sessions/:id/groups` — Groups in session, 4.11 `GET /api/sessions/:id/chats` — Chats, 4.12 `POST /api/sessions/:id/chats/read` — Mark read, 4.13 `POST /api/sessions/:id/chats/unread` — Mark unread, 4.14 `POST /api/sessions/:id/chats/delete` — Delete chat, 4.15 `POST /api/sessions/:id/chats/typing` — Typing, 4.16 `GET /api/sessions/stats/overview` — Stats overview, 4.17 Section 4 verification (+10 more)
 
 ### Community 202 - "Note.ts"
-Cohesion: 0.26
-Nodes (7): DashboardShell(), NAV_ITEMS, NavItemConfig, Sidebar(), whatsappNavItems, SidebarState, useSidebarStore
+Cohesion: 0.09
+Nodes (27): CommercialDetailPage(), SettingsPage(), BusinessItem(), DATE_RANGES, getPerformanceTier(), SessionItem(), Skeleton(), StatCard() (+19 more)
 
 ### Community 203 - "WhatsAppWebhook.ts"
 Cohesion: 0.11
@@ -1385,8 +1379,8 @@ Cohesion: 0.18
 Nodes (10): Context7-aware development, Efficiency limits, Failure handling, How to incorporate results, How to use Context7 MCP tools (auto), Security & privacy, Tool workflow, Version behavior (+2 more)
 
 ### Community 267 - "Infrastructure"
-Cohesion: 0.14
-Nodes (16): COLORS, SurveyAnalyticsPage(), ColorModeContext, ColorModeContextType, darkPalette, darkTheme, getComponentOverrides(), getThemeOptions() (+8 more)
+Cohesion: 0.10
+Nodes (19): geistMono, geistSans, metadata, ColorModeContext, ColorModeContextType, darkPalette, darkTheme, getComponentOverrides() (+11 more)
 
 ### Community 268 - "05 — Webhook + Redis: Real-Time Message Sync"
 Cohesion: 0.18
@@ -1405,8 +1399,8 @@ Cohesion: 0.18
 Nodes (10): Already Fixed (Prompts 12-13), Context, Files Modified, Issue 1: Client Detail Survey Tab — Global Surveys Don't Appear, Issue 2: Survey Public Link — publicUrl Points to Slug Route Not ID Route, Issue 3: Survey Results Page — Row Click Navigation, Issue 4: Surveys Page Public Link Column — Show Copy-able Link, Prompt 15 — Final Comprehensive Fix: All Remaining Broken Flows (+2 more)
 
 ### Community 272 - "event-store.ts"
-Cohesion: 0.25
-Nodes (7): navbarClasses, NavbarClassKey, notificationBellClasses, NotificationBellClassKey, NotificationBell(), NotificationBellProps, INotification
+Cohesion: 0.26
+Nodes (10): GET(), getModel(), getRecentEvents(), IWhatsAppSseEvent, persistEvent(), SseEventSchema, addClient(), broadcastEvent() (+2 more)
 
 ### Community 273 - "Development Standards"
 Cohesion: 0.18
@@ -1461,8 +1455,8 @@ Cohesion: 0.18
 Nodes (10): Checklist, Goal, Problem, prompt08 — WhatsApp Popup: Match the Conversation Page + Use Webhook, Step 1 — Find the popup component, Step 2 — Audit what the popup currently does wrong, Step 3 — Refactor the popup to use shared components, Step 4 — Update client and business pages to use the popup (+2 more)
 
 ### Community 286 - "Prompt 15 — Final Comprehensive Fix: All Remaining Broken Flows"
-Cohesion: 0.24
-Nodes (8): AppAlert(), AppAlertProps, AssignModal(), apiFetch(), useBulkAssign(), useWorkersForAssignment(), GridState, useGridStore
+Cohesion: 0.70
+Nodes (3): AuditPage(), apiFetch(), useAuditLog()
 
 ### Community 287 - "6. ENDPOINT GROUP — WEBHOOKS (8 endpoints)"
 Cohesion: 0.20
@@ -1613,8 +1607,8 @@ Cohesion: 0.25
 Nodes (8): Authentication, Core Utilities, Database & Connection, Mongoose Models (9 collections), Phase 2: Foundational (Blocking Prerequisites), Seed Script, State Management & Query Infrastructure, Zod Validation Schemas
 
 ### Community 324 - "Instructions"
-Cohesion: 0.15
-Nodes (7): DefaultRowActions, DefaultStatusConfigs, EnhancedColumn, EnhancedDataGrid(), EnhancedDataGridProps, InlineRowActions(), RowAction
+Cohesion: 0.09
+Nodes (30): settingsClasses, SettingsClassKey, AppearanceSection(), AppearanceSectionProps, DEFAULT_PREFERENCES, getVapidPublicKey(), NotificationPreferences, NotificationsSection() (+22 more)
 
 ### Community 325 - "add-missing-contributors.mjs"
 Cohesion: 0.43
@@ -1711,10 +1705,6 @@ Nodes (7): Advanced Capabilities You Know, Common Scenarios You Excel At, Expert
 ### Community 348 - "PROMPT F — Final End-to-End Verification"
 Cohesion: 0.29
 Nodes (6): Key rules, Outline, Phase 0: Outline & Research, Phase 1: Design & Contracts, Phases, User Input
-
-### Community 349 - "11. ENDPOINT GROUP — STATUS (6 endpoints)"
-Cohesion: 0.48
-Nodes (5): Session, SessionService, autoReconnectSession(), isRetryableReason(), sleep()
 
 ### Community 350 - "13. ENDPOINT GROUP — TEMPLATES (5 endpoints)"
 Cohesion: 0.43
@@ -1920,57 +1910,53 @@ Nodes (4): Assistant (Build · DeepSeek V4 Flash Free · 14.7s), Problem 1: No i
 Cohesion: 0.50
 Nodes (4): Active, Blocked, Completed, Work State
 
-### Community 406 - "Dependencies & Execution Order"
-Cohesion: 0.33
-Nodes (6): Channels / Newsletters, Get Channel, Get Channel Messages, List Channels, Subscribe to Channel, Unsubscribe from Channel
-
 ### Community 407 - "audit.ts"
-Cohesion: 0.39
-Nodes (7): AUTO_REPLIES, AutoReplyKind, isWithinBusinessHours(), sendAutoReply(), findCustomerByPhone(), normalizePhoneNumber(), routeInboundMessage()
-
-### Community 408 - "webhooks.ts"
-Cohesion: 0.33
-Nodes (6): Create Template, Delete Template, Get Template, List Templates, Templates, Update Template
-
-### Community 409 - "Progress"
 Cohesion: 0.50
 Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Text Message
+
+### Community 408 - "webhooks.ts"
+Cohesion: 0.29
+Nodes (7): SurveysPage(), ClientOption, SurveyResultDetailPage(), useSurveyDetail(), useSurveyResponse(), useSurveys(), useUpdateSurveyStatus()
+
+### Community 409 - "Send Image Message"
+Cohesion: 0.50
+Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Image Message
 
 ### Community 410 - "Progress"
 Cohesion: 0.50
 Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Template Message
 
-### Community 411 - "Progress"
+### Community 411 - "Send Audio Message"
 Cohesion: 0.50
-Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Image Message
+Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Audio Message
 
 ### Community 412 - "Work State"
 Cohesion: 0.50
 Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Video Message
 
-### Community 413 - "📋 Custom Instructions"
-Cohesion: 0.50
-Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Audio Message
-
-### Community 414 - "🎯 Agent Skills"
+### Community 413 - "Send Document Message"
 Cohesion: 0.50
 Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Document Message
+
+### Community 414 - "Send Contact Message"
+Cohesion: 0.50
+Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Contact Message
 
 ### Community 415 - "Fixes Applied"
 Cohesion: 0.50
 Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Location Message
 
-### Community 416 - "MASTER BUG REGISTRY"
+### Community 416 - "Reply to Message"
 Cohesion: 0.50
-Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Contact Message
+Nodes (4): CRM Use Case, Reply to Message, Request Body, Response `201 Created`
 
 ### Community 417 - "PROMPT E — Analytics: Dead Pipeline, $sort Types, Dark Mode"
 Cohesion: 0.50
 Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Sticker Message
 
-### Community 418 - "README.md"
+### Community 418 - "Send Bulk Messages"
 Cohesion: 0.50
-Nodes (4): CRM Use Case, Reply to Message, Request Body, Response `201 Created`
+Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Bulk Messages
 
 ### Community 419 - "Task 2 — Survey Type Builder Page"
 Cohesion: 0.50
@@ -1983,10 +1969,6 @@ Nodes (4): CRM Use Case, React to Message, Request Body, Response `201 Created`
 ### Community 421 - "10. Database Index Summary"
 Cohesion: 0.50
 Nodes (4): CRM Use Case, Delete Message, Request Body, Response `200 OK`
-
-### Community 422 - "4. Analytics Service Audit (`surveyAnalytics.ts` — 514 LOC)"
-Cohesion: 0.50
-Nodes (4): CRM Use Case, Request Body, Response `201 Created`, Send Bulk Messages
 
 ### Community 423 - "9. Issues & Recommendations"
 Cohesion: 0.60
@@ -2013,8 +1995,8 @@ Cohesion: 0.50
 Nodes (4): Blocked, Done, In Progress, Progress
 
 ### Community 430 - "16 — PERFORMANCE"
-Cohesion: 0.70
-Nodes (3): AuditPage(), apiFetch(), useAuditLog()
+Cohesion: 0.25
+Nodes (8): authConfig, RedirectRole, resolvePostLoginRedirect(), { auth }, config, getRouteAccess(), PUBLIC_PATHS, ROUTE_ACL
 
 ### Community 431 - "19 — DEPLOYMENT"
 Cohesion: 0.50
@@ -2052,15 +2034,15 @@ Nodes (3): Bug #2 — Assigned businesses not appearing in commercial user's tab
 Cohesion: 0.67
 Nodes (3): Architecture Verification, Changes Made, Implementation Complete
 
-### Community 443 - "Mark Chat as Unread"
+### Community 443 - "Get Message History"
 Cohesion: 0.67
 Nodes (3): CRM Use Case, Get Message History, Response `200 OK`
 
-### Community 444 - "Delete a Chat"
+### Community 444 - "Fetch Live Chat History"
 Cohesion: 0.67
 Nodes (3): CRM Use Case, Fetch Live Chat History, Response `200 OK`
 
-### Community 445 - "Send Chat Presence"
+### Community 445 - "Get Batch Status"
 Cohesion: 0.67
 Nodes (3): CRM Use Case, Get Batch Status, Response `200 OK`
 
@@ -2069,8 +2051,8 @@ Cohesion: 0.50
 Nodes (3): plugin, $schema, .opencode/plugins/graphify.js
 
 ### Community 451 - "API Contract: Call Logs"
-Cohesion: 0.70
-Nodes (3): DELETE(), GET(), getValidSession()
+Cohesion: 0.50
+Nodes (3): CallLogSchema, ICallLogDocument, OutcomeSchema
 
 ### Community 452 - "isDuplicateEvent"
 Cohesion: 0.50
@@ -2097,12 +2079,8 @@ Cohesion: 0.67
 Nodes (3): Implementation Strategy, Incremental Delivery, MVP Scope (Recommended)
 
 ### Community 463 - "Implementation Complete"
-Cohesion: 0.40
-Nodes (5): Inbound Message Payload, Message Sent Payload, Session Status Payload, Webhook Event Reference, Webhook Security
-
-### Community 467 - "Start a Session"
-Cohesion: 0.50
-Nodes (3): CallLogSchema, ICallLogDocument, OutcomeSchema
+Cohesion: 0.14
+Nodes (17): SurveyTypesPage(), COLORS, SurveyAnalyticsPage(), ClientOption, NewSurveyPage(), SurveyResultsPage(), useColorMode(), FilterValues (+9 more)
 
 ### Community 471 - "Get Active Chats"
 Cohesion: 0.50
@@ -2112,33 +2090,49 @@ Nodes (4): CRM Use Case, Mark Chat as Read, Request Body, Response `200 OK`
 Cohesion: 0.50
 Nodes (4): CRM Use Case, Mark Chat as Unread, Request Body, Response `200 OK`
 
+### Community 484 - "bridgeWhatsAppSession"
+Cohesion: 0.67
+Nodes (3): bridgeWhatsAppSession(), mapOpenWAStatus(), statusToAgentStatus()
+
 ### Community 485 - "WhatsAppChannel.ts"
 Cohesion: 0.40
 Nodes (5): 18.1 Test Structure, 18.2 Unit Test: Webhook Signature Verification, 18.3 Integration Test: Webhook Flow, 18.4 End-to-End Verification Checklist, 18 — TESTING
 
-### Community 487 - "WhatsAppInstalledPlugin.ts"
+### Community 486 - "Channels / Newsletters"
+Cohesion: 0.33
+Nodes (6): Channels / Newsletters, Get Channel, Get Channel Messages, List Channels, Subscribe to Channel, Unsubscribe from Channel
+
+### Community 487 - "Templates"
+Cohesion: 0.33
+Nodes (6): Create Template, Delete Template, Get Template, List Templates, Templates, Update Template
+
+### Community 488 - "Webhook Event Reference"
+Cohesion: 0.40
+Nodes (5): Inbound Message Payload, Message Sent Payload, Session Status Payload, Webhook Event Reference, Webhook Security
+
+### Community 489 - "audit.ts"
+Cohesion: 0.33
+Nodes (5): auditAction(), AuditActionInput, AuditStatus, IAuditLogDocument, WhatsAppAuditLogSchema
+
+### Community 518 - "Phase 2: Core Messaging (Week 1-2)"
 Cohesion: 0.50
 Nodes (4): 2.1 Outbound Messages, 2.2 Templates System, 2.3 Media Messages, Phase 2: Core Messaging (Week 1-2)
 
-### Community 488 - "WhatsAppLabel.ts"
+### Community 519 - "Phase 3: Advanced Features (Week 2)"
 Cohesion: 0.50
 Nodes (4): 3.1 Contact Management, 3.2 Bulk Messaging, 3.3 Group Management, Phase 3: Advanced Features (Week 2)
-
-### Community 518 - "Core Concepts"
-Cohesion: 0.50
-Nodes (4): Chat ID Format, Core Concepts, Message ID Format, Session Status Lifecycle
-
-### Community 519 - "Rate Limiting & Best Practices"
-Cohesion: 0.50
-Nodes (4): Messaging Rate Limits, Rate Limiting & Best Practices, Recommended Practices, Security Checklist
 
 ### Community 520 - "List All Sessions"
 Cohesion: 0.50
 Nodes (4): CRM Use Case, List All Sessions, Query Parameters, Response `200 OK`
 
-### Community 523 - "Error Handling"
-Cohesion: 0.67
-Nodes (3): Common Errors and Solutions, Error Handling, HTTP Status Codes
+### Community 523 - "Core Concepts"
+Cohesion: 0.50
+Nodes (4): Chat ID Format, Core Concepts, Message ID Format, Session Status Lifecycle
+
+### Community 524 - "Rate Limiting & Best Practices"
+Cohesion: 0.50
+Nodes (4): Messaging Rate Limits, Rate Limiting & Best Practices, Recommended Practices, Security Checklist
 
 ### Community 526 - "Send Chat Presence"
 Cohesion: 0.50
@@ -2176,24 +2170,32 @@ Nodes (3): CRM Use Case, Get Active Chats, Response `200 OK`
 Cohesion: 0.67
 Nodes (3): CRM Use Case, Response `200 OK`, Session Statistics Overview
 
+### Community 544 - "ImportBatch.ts"
+Cohesion: 0.50
+Nodes (3): IImportBatchDocument, ImportBatchSchema, ImportErrorSchema
+
+### Community 545 - "Error Handling"
+Cohesion: 0.67
+Nodes (3): Common Errors and Solutions, Error Handling, HTTP Status Codes
+
 ## Knowledge Gaps
-- **4310 isolated node(s):** `LivePostData`, `LivePostPreviewProps`, `VersionTimelineProps`, `AUTHOR_POPULATE`, `AUTHOR_POPULATE` (+4305 more)
+- **4334 isolated node(s):** `version`, `buildCommand`, `devCommand`, `installCommand`, `framework` (+4329 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **91 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **103 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `Sidebar.tsx` to `EditWorkerModal.tsx`, `ThreeDotsMenu.tsx`, `Instructions`, `CreateCommercialModal.tsx`, `AppDrawer.tsx`, `createNotification`, `page.tsx`, `route.ts`, `Note.ts`, `index.ts`, `event-store.ts`, `utils.ts`, `ConfirmDeleteModal.tsx`, `PushSubscription.ts`, `BusinessGrid.tsx`, `Providers.tsx`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
-- **Why does `POST()` connect `index.ts` to `errorResponse`, `route.ts`, `WhatsAppBroadcast.ts`, `xlsx`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `POST()` connect `WhatsAppBroadcast.ts` to `surveyAnalytics.ts`, `errorResponse`, `page.tsx`, `xlsx`, `index.ts`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `dependencies` to `Debugging Steps`, `graphify.js`, `ag-grid-react`, `@radix-ui/react-tabs`, `i18next-browser-languagedetector`, `react-hook-form`, `zod`, `class-variance-authority`, `zustand`, `@dnd-kit/sortable`, `@emotion/react`, `lucide-react`, `mui-tel-input`, `next`, `react`, `tailwind-merge`, `@tanstack/react-query`, `Get Session by ID`, `Stop a Session`, `Force-Kill a Session`, `Get QR Code`, `Documentation Retrieval Strategy`, `speckit.clarify.agent.md`, `speckit.constitution.agent.md`, `bcryptjs`, `@dnd-kit/utilities`, `xlsx`, `@radix-ui/react-dropdown-menu`, `@radix-ui/react-select`, `web-push`, `exceljs`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
-- **What connects `LivePostData`, `LivePostPreviewProps`, `VersionTimelineProps` to the rest of the system?**
-  _4310 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `xlsx` connect `xlsx` to `dependencies`, `WhatsAppBroadcast.ts`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **What connects `version`, `buildCommand`, `devCommand` to the rest of the system?**
+  _4334 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `errorResponse` be split into smaller, more focused modules?**
-  _Cohesion score 0.03332929341897952 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0418804780876494 - nodes in this community are weakly interconnected._
 - **Should `schemas.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.011695906432748537 - nodes in this community are weakly interconnected._
 - **Should `createAuditLog` be split into smaller, more focused modules?**

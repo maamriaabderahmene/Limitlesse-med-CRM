@@ -10,6 +10,8 @@ export default defineConfig({
   test: {
     // Playwright E2E specs live in e2e/ and require @playwright/test (not
     // installed in this environment). Exclude them from the Vitest run.
-    exclude: ['e2e/**', 'node_modules/**'],
+    // `**/node_modules/**` also excludes nested tool deps (e.g. .opencode/node_modules),
+    // whose own bundled test suites were otherwise picked up and run.
+    exclude: ['e2e/**', '**/node_modules/**', '.opencode/**'],
   },
 });

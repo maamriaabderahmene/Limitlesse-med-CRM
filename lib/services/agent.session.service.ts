@@ -4,6 +4,7 @@ import WhatsAppMessageLog from '@/models/WhatsAppMessageLog';
 import WhatsAppSession from '@/models/WhatsAppSession';
 import { SessionService } from './openwa.sessions';
 import { openwa } from '@/lib/whatsapp/client';
+import { getWebhookReceiverUrl } from '@/lib/whatsapp/env';
 import { WhatsAppSessionStatus, WhatsAppMessageStatus } from '@/types';
 
 export interface AgentSession {
@@ -205,16 +206,29 @@ export const AgentSessionService = {
     }
 
     const webhookSecret = process.env.WEBHOOK_SIGNING_SECRET || process.env.OPENWA_WEBHOOK_SECRET || '';
-    const apiUrl = process.env.OPENWA_WEBHOOK_URL || process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL || '';
-    const webhookUrl = apiUrl ? `${apiUrl.replace(/\/+$/, '')}/api/webhook` : '';
+    const webhookUrl = getWebhookReceiverUrl();
     if (webhookUrl) {
+      // Subscribe to everything; the receiver routes per event type.
       const events = ['*'];
+      // OpenWA validates webhook payloads with forbidNonWhitelisted:true — any
+      // field outside { url, events, secret, headers, filters, retryCount } makes
+      // the create/update 400 and silently leaves the session with no webhook.
+      // Only send whitelisted fields.
+      const payload: { url: string; events: string[]; secret?: string } = {
+        url: webhookUrl,
+        events,
+        ...(webhookSecret ? { secret: webhookSecret } : {}),
+      };
       try {
         const existing = await openwa.listWebhooks(session.openwaSessionId).catch(() => []);
         const arr = Array.isArray(existing) ? existing : (existing?.data || existing?.webhooks || []);
-        const payload = { url: webhookUrl, events, secret: webhookSecret || undefined, description: `Webhook for agent ${agentId}` };
-        if (arr && arr[0] && arr[0].id) {
-          await openwa.updateWebhook(session.openwaSessionId, arr[0].id, payload);
+        const current = arr && arr[0];
+        // Re-point an existing webhook only when its URL drifted; otherwise leave it
+        // (updating with the same secret is harmless but avoids needless churn).
+        if (current && current.id) {
+          if (current.url !== webhookUrl) {
+            await openwa.updateWebhook(session.openwaSessionId, current.id, payload);
+          }
         } else {
           await openwa.createWebhook(session.openwaSessionId, payload);
         }

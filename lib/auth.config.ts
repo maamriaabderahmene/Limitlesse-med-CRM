@@ -34,17 +34,19 @@ export const authConfig: NextAuthConfig = {
   callbacks: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async jwt({ token, user }: any) {
-      if (user) {
-        token.id = user.id;
-        token.userId = user.userId;
+      // Transfer role from user to token — ensures it's persisted in JWT
+      if (user?.role) {
         token.role = user.role;
-        token.wilayaScope = user.wilayaScope;
-        token.isActive = user.isActive;
       }
+      token.id = user?.id ?? token.id;
+      token.userId = user?.userId ?? token.userId;
+      token.wilayaScope = user?.wilayaScope ?? token.wilayaScope;
+      token.isActive = user?.isActive ?? token.isActive;
       return token;
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async session({ session, token }: any) {
+      // Always restore role from token to session — ensures it's available in middleware
       if (session.user) {
         session.user.id = token.id;
         session.user.userId = token.userId;

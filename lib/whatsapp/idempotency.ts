@@ -1,34 +1,48 @@
 import mongoose from 'mongoose';
 
-export interface IdempotencyRecord {
-  messageId: string;
-  eventType: string;
-}
-
 /**
- * Webhook deduplication. Returns true when an event with the same
- * (messageId, eventType) has already been recorded. Real WhatsAppMessage
- * documents are persisted with their `eventType` set, so this query relies on
- * the unique sparse index { openwaMessageId, eventType } defined on the model
- * to detect previously handled events. Concurrent deliveries that both pass
- * this check collide on that same unique index when the message is inserted,
- * which the caller must treat as a duplicate (ignore MongoServerError 11000).
+ * Webhook delivery deduplication, keyed on OpenWA's per-occurrence idempotency
+ * key (`X-OpenWA-Idempotency-Key` header / `idempotencyKey` body field).
+ *
+ * `claimWebhookEvent` is an atomic test-and-set backed by the UNIQUE index on
+ * `WhatsAppWebhookEvent.idempotencyKey`:
+ *   - returns `true`  when THIS process claimed the key first  → process the event
+ *   - returns `false` when the key was already claimed          → duplicate, skip
+ *
+ * Why not `messageId + eventType` (the previous approach)? WhatsApp emits several
+ * acks for one message (sent → delivered → read), all sharing `messageId` and the
+ * `message.ack` event type. Deduping on that pair dropped every ack after the
+ * first, so delivery state got stuck at the first receipt. OpenWA gives each of
+ * those occurrences a distinct idempotency key, so keying on it lets legitimate
+ * transitions through while still collapsing true at-least-once replays.
+ *
+ * Fail-open: a transient DB error (anything other than a duplicate-key collision)
+ * resolves to `true` so a real event is never silently dropped by infrastructure
+ * trouble. Downstream handlers are themselves idempotent (message insert is guarded
+ * by a unique index; status updates are forward-only), so an occasional
+ * double-process under failure is harmless.
  */
-export async function isDuplicateEvent(messageId: string, eventType: string): Promise<boolean> {
-  if (!messageId) return false;
+export async function claimWebhookEvent(
+  idempotencyKey: string,
+  meta?: { event?: string; deliveryId?: string; sessionId?: string }
+): Promise<boolean> {
+  if (!idempotencyKey) return true; // no key to dedup on — process it
 
-  const WhatsAppMessage = (await import('@/models/WhatsAppMessage')).default;
+  const WhatsAppWebhookEvent = (await import('@/models/WhatsAppWebhookEvent')).default;
 
   try {
-    const existing = await WhatsAppMessage.findOne({
-      openwaMessageId: messageId,
-      eventType,
+    await WhatsAppWebhookEvent.create({
+      idempotencyKey,
+      event: meta?.event ?? null,
+      deliveryId: meta?.deliveryId ?? null,
+      sessionId: meta?.sessionId ?? null,
     });
-    return !!existing;
+    return true;
   } catch (err) {
     if (err instanceof mongoose.mongo.MongoServerError && err.code === 11000) {
-      return true;
+      return false; // already claimed — duplicate delivery
     }
-    return false;
+    // Unexpected error: fail open so a real event is not lost.
+    return true;
   }
 }
