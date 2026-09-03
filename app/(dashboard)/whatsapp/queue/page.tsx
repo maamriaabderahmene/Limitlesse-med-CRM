@@ -4,14 +4,13 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   Box, Typography, Button, Stack, TextField, Chip, Select, MenuItem,
   FormControl, InputLabel, Card, CardContent, IconButton, Tooltip,
-  Dialog, DialogTitle, DialogContent, DialogActions, LinearProgress,
+  Dialog, DialogTitle, DialogContent, DialogActions,
 } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import {
   Clock, RefreshCw, XCircle, Filter, Search, Wifi, WifiOff,
   ChevronDown, ChevronUp, Loader2,
 } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 
 interface QueueItem {
   _id: string;
@@ -89,7 +88,6 @@ const statusColors: Record<string, 'default' | 'warning' | 'info' | 'success' | 
 };
 
 export default function WhatsAppQueuePage() {
-  const { t } = useTranslation();
   const [items, setItems] = useState<QueueItem[]>([]);
   const [stats, setStats] = useState<QueueStats | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());

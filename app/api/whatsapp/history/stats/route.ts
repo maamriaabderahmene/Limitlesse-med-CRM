@@ -64,6 +64,6 @@ export async function GET() {
     });
   } catch (err: unknown) {
     console.error('Error fetching history stats:', err);
-    return errorResponse('Failed to fetch history stats', 500);
+    return errorResponse('FETCH_ERROR', 'Failed to fetch history stats', 500);
   }
 }

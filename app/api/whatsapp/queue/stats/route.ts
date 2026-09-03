@@ -1,4 +1,3 @@
-import { NextRequest } from 'next/server';
 import { requireAuth } from '@/lib/utils/roleGuard';
 import { successResponse, errorResponse } from '@/lib/utils/apiResponse';
 import connectDB from '@/lib/db';
@@ -6,7 +5,7 @@ import mongoose from 'mongoose';
 import WhatsAppQueueMessage from '@/models/WhatsAppQueueMessage';
 import WhatsAppMessageHistory from '@/models/WhatsAppMessageHistory';
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   const { error, user } = await requireAuth();
   if (error) return error;
 

@@ -54,6 +54,6 @@ export async function GET(req: NextRequest) {
     return paginatedResponse(items, total, page, limit);
   } catch (err: unknown) {
     console.error('Error fetching history:', err);
-    return errorResponse('Failed to fetch message history', 500);
+    return errorResponse('FETCH_ERROR', 'Failed to fetch message history', 500);
   }
 }
