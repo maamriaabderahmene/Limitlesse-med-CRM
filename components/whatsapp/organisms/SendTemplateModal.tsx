@@ -18,6 +18,7 @@ interface SendTemplateModalProps {
   open: boolean;
   sessionId: string;
   recipients: Recipient[];
+  contactType?: 'CLIENT' | 'BUSINESS';
   onClose: () => void;
   onSent: () => void;
 }
@@ -40,7 +41,7 @@ function extractVars(body: string): string[] {
   return Array.from(new Set(matches.map((m) => m.slice(2, -2))));
 }
 
-export function SendTemplateModal({ open, sessionId: _sessionId, recipients, onClose, onSent }: SendTemplateModalProps) {
+export function SendTemplateModal({ open, sessionId: _sessionId, recipients, contactType = 'CLIENT', onClose, onSent }: SendTemplateModalProps) {
   const [mode, setMode] = useState<SendMode>('text');
   const [templates, setTemplates] = useState<WhatsAppTemplate[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<WhatsAppTemplate | null>(null);
@@ -88,28 +89,55 @@ export function SendTemplateModal({ open, sessionId: _sessionId, recipients, onC
   const handleSend = async () => {
     setSending(true);
     try {
-      for (const recipient of recipients) {
-        if (mode === 'text') {
-          if (!textMessage.trim()) continue;
-          await fetch('/api/whatsapp/send', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ type: 'text', to: recipient.phone, text: textMessage.trim() }),
-          });
-        } else if (mode === 'template') {
-          if (!selectedTemplate) continue;
+      if (mode === 'text') {
+        if (!textMessage.trim()) return;
+        // Queue text messages through the queue system
+        const res = await fetch('/api/whatsapp/queue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            whatsappSessionId: _sessionId,
+            contacts: recipients.map((r) => ({ id: r.id, name: r.name, phone: r.phone })),
+            message: textMessage.trim(),
+            contactType,
+            campaignName: `Text - ${new Date().toLocaleDateString()}`,
+          }),
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || 'Failed to queue messages');
+      } else if (mode === 'template') {
+        if (!selectedTemplate) return;
+        // For templates, interpolate variables per recipient and queue
+        const contacts = recipients.map((r) => {
           const vars = { ...variables };
           Object.keys(vars).forEach((k) => {
             if ((k === 'name' || k === 'customer_name') && !vars[k]) {
-              vars[k] = recipient.name;
+              vars[k] = r.name;
             }
           });
-          await fetch('/api/whatsapp/send', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ type: 'template', to: recipient.phone, templateName: selectedTemplate.name, vars }),
-          });
-        } else if (mode === 'media') {
-          if (!mediaFile) continue;
-          // Direct Cloudinary upload to bypass Vercel 4.5MB limit
+          return { id: r.id, name: r.name, phone: r.phone };
+        });
+        // Use the interpolated message for all recipients (with per-recipient name substitution handled by backend or template vars)
+        const finalMessage = interpolate(selectedTemplate.body, variables);
+        const res = await fetch('/api/whatsapp/queue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            whatsappSessionId: _sessionId,
+            contacts,
+            message: finalMessage,
+            templateId: selectedTemplate.id,
+            templateName: selectedTemplate.name,
+            contactType,
+            campaignName: `Template: ${selectedTemplate.name}`,
+          }),
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || 'Failed to queue messages');
+      } else if (mode === 'media') {
+        // Media mode: still direct send (media requires Cloudinary upload, not queueable as text)
+        if (!mediaFile) return;
+        for (const recipient of recipients) {
           const signRes = await fetch('/api/upload');
           const signJson = await signRes.json();
           if (!signJson.success) throw new Error('Failed to get upload signature');
@@ -139,12 +167,12 @@ export function SendTemplateModal({ open, sessionId: _sessionId, recipients, onC
               fileName: mediaFile.name,
             }),
           });
+          await new Promise((r) => setTimeout(r, 1000));
         }
-        await new Promise((r) => setTimeout(r, 1000));
       }
       onSent();
     } catch {
-      console.warn('Some messages failed to send');
+      console.warn('Some messages failed to queue/send');
     }
     setSending(false);
   };
@@ -291,7 +319,7 @@ export function SendTemplateModal({ open, sessionId: _sessionId, recipients, onC
             (mode === 'media' && !mediaFile)
           }
         >
-          {sending ? 'Sending...' : `Send to ${recipients.length}`}
+          {sending ? 'Queuing...' : mode === 'media' ? `Send to ${recipients.length}` : `Queue ${recipients.length} message(s)`}
         </Button>
       </DialogActions>
     </Dialog>

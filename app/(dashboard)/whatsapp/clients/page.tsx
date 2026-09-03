@@ -312,6 +312,7 @@ export default function WhatsAppClientsPage() {
       <SendTemplateModal
         open={showSendModal || !!singleRecipient}
         sessionId={sessionReady || ''}
+        contactType="CLIENT"
         recipients={
           singleRecipient
             ? [singleRecipient]

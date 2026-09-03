@@ -325,6 +325,7 @@ export default function WhatsAppBusinessesPage() {
       <SendTemplateModal
         open={showSendModal || !!singleRecipient}
         sessionId={sessionReady || ''}
+        contactType="BUSINESS"
         recipients={
           singleRecipient
             ? [singleRecipient]

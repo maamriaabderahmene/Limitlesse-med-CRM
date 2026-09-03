@@ -29,6 +29,8 @@ import {
   MessageSquare,
   Package,
   Megaphone,
+  Clock,
+  History,
 } from 'lucide-react';
 import { useAgentSession } from '@/hooks/useAgentSession';
 
@@ -66,6 +68,8 @@ const whatsappNavItems: NavItemConfig[] = [
   { key: 'whatsapp.campaigns', href: '/whatsapp/campaigns', icon: Megaphone, roles: ['ADMIN', 'CC', 'COMMERCIAL'] },
   { key: 'whatsapp.clients', href: '/whatsapp/clients', icon: UserPlus, roles: ['ADMIN', 'CC', 'COMMERCIAL'] },
   { key: 'whatsapp.businesses', href: '/whatsapp/businesses', icon: Building2, roles: ['ADMIN', 'CC', 'COMMERCIAL'] },
+  { key: 'whatsapp.queue', href: '/whatsapp/queue', icon: Clock, roles: ['ADMIN', 'CC', 'COMMERCIAL'] },
+  { key: 'whatsapp.history', href: '/whatsapp/history', icon: History, roles: ['ADMIN', 'CC', 'COMMERCIAL'] },
 ];
 
 export default function Sidebar() {

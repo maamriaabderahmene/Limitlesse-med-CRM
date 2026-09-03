@@ -50,6 +50,25 @@ export enum WhatsAppMessageStatus {
   FAILED = 'failed',
 }
 
+export enum QueueMessageStatus {
+  PENDING = 'PENDING',
+  PROCESSING = 'PROCESSING',
+  SENT = 'SENT',
+  FAILED = 'FAILED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum HistoryMessageStatus {
+  SUCCESS = 'SUCCESS',
+  FAILED = 'FAILED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum ContactType {
+  CLIENT = 'CLIENT',
+  BUSINESS = 'BUSINESS',
+}
+
 export interface IAgentWhatsAppSession {
   _id: string;
   agentId: string;

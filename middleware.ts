@@ -24,7 +24,7 @@ export const ROUTE_ACL: Record<string, Role[]> = {
   '/notifications': [Role.ADMIN, Role.CC, Role.COMMERCIAL],
   '/whatsapp': [Role.ADMIN, Role.CC, Role.COMMERCIAL],
 };
-const PUBLIC_PATHS = ['/signin', '/api/auth', '/api/health', '/api/whatsapp/webhooks', '/api/webhook'];
+const PUBLIC_PATHS = ['/signin', '/api/auth', '/api/health', '/api/whatsapp/webhooks', '/api/webhook', '/api/internal'];
 const PUBLIC_FILE_PATTERN = /^\/[^/]+\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest|woff2?|ttf|otf|eot)$/i;
 
 const { auth } = NextAuth(authConfig);

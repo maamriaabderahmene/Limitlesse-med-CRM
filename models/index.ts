@@ -35,3 +35,5 @@ export { default as Product } from './Product';
 export { default as ContactNote } from './ContactNote';
 export { default as SocialPost } from './SocialPost';
 export { default as SocialPostComment } from './SocialPostComment';
+export { default as WhatsAppQueueMessage } from './WhatsAppQueueMessage';
+export { default as WhatsAppMessageHistory } from './WhatsAppMessageHistory';
