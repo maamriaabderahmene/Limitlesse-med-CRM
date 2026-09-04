@@ -75,10 +75,12 @@ export async function GET() {
 
     return successResponse({
       sessions: stats,
-      totalQueued,
-      totalProcessing,
-      totalFailed,
-      sentToday: sentTodayCount
+      totals: {
+        totalQueued,
+        totalProcessing,
+        totalFailed,
+        sentToday: sentTodayCount,
+      },
     });
   } catch (err) {
     console.error('[whatsapp/queue/stats] Error:', err);

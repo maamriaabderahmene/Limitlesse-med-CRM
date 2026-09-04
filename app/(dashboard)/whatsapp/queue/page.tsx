@@ -355,15 +355,15 @@ export default function WhatsAppQueuePage() {
         <Box sx={{ mb: 3 }}>
           {/* Totals bar */}
           <Stack direction="row" spacing={2} mb={2} flexWrap="wrap" useFlexGap>
-            <Chip label={`⏳ Queued: ${stats.totals.totalQueued}`} variant="outlined" />
-            <Chip label={`🔄 Processing: ${stats.totals.totalProcessing}`} color="info" variant="outlined" />
-            <Chip label={`❌ Failed: ${stats.totals.totalFailed}`} color="error" variant="outlined" />
-            <Chip label={`✅ Sent Today: ${stats.totals.sentToday}`} color="success" variant="outlined" />
+            <Chip label={`⏳ Queued: ${stats.totals?.totalQueued ?? 0}`} variant="outlined" />
+            <Chip label={`🔄 Processing: ${stats.totals?.totalProcessing ?? 0}`} color="info" variant="outlined" />
+            <Chip label={`❌ Failed: ${stats.totals?.totalFailed ?? 0}`} color="error" variant="outlined" />
+            <Chip label={`✅ Sent Today: ${stats.totals?.sentToday ?? 0}`} color="success" variant="outlined" />
           </Stack>
 
           {/* Per-session cards */}
           <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
-            {stats.sessions.map((s) => (
+            {(stats.sessions || []).map((s) => (
               <Card
                 key={s.sessionId}
                 variant="outlined"
@@ -402,7 +402,7 @@ export default function WhatsAppQueuePage() {
                 </CardContent>
               </Card>
             ))}
-            {stats.sessions.length === 0 && (
+            {(!stats.sessions || stats.sessions.length === 0) && (
               <Typography variant="body2" color="text.secondary" sx={{ p: 2 }}>
                 No active queues
               </Typography>
@@ -429,7 +429,7 @@ export default function WhatsAppQueuePage() {
             onChange={(e) => { setSessionFilter(e.target.value); setPage(0); }}
           >
             <MenuItem value="all">All Sessions</MenuItem>
-            {stats?.sessions.map((s) => (
+            {(stats?.sessions || []).map((s) => (
               <MenuItem key={s.sessionId} value={s.sessionId}>
                 {s.phone || s.sessionName}
               </MenuItem>
