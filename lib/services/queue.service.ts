@@ -150,7 +150,7 @@ export const QueueService = {
       const contact = input.contacts[i];
 
       // Resolve the message for this contact
-      let resolvedMessage = input.message || '';
+      const resolvedMessage = input.message || '';
       if (input.templateVars) {
         // Replace {{name}}, {{customer_name}} with contact name if not provided
         const vars = { ...input.templateVars };

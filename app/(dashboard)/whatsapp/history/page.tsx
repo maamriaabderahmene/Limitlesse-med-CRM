@@ -3,9 +3,7 @@
 import { useState, useEffect } from 'react';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { Box, Typography, Stack, TextField, Chip, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
-import { Clock, CheckCircle, XCircle } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { useAgentSession } from '@/hooks/useAgentSession';
+import { Clock } from 'lucide-react';
 
 interface HistoryMessage {
   historyId: string;
@@ -28,9 +26,6 @@ interface HistoryMessage {
 }
 
 export default function WhatsAppHistoryPage() {
-  const { t } = useTranslation();
-  const session = useAgentSession();
-  
   const [history, setHistory] = useState<HistoryMessage[]>([]);
   const [sessions, setSessions] = useState<{sessionId: string, phoneNumber: string}[]>([]);
   

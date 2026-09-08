@@ -1,11 +1,9 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { Box, Typography, Button, Stack, TextField, Chip, Select, MenuItem, FormControl, InputLabel, Card, CardContent, Grid, IconButton } from '@mui/material';
-import { Clock, Send, AlertCircle, Phone, RefreshCw, XCircle } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { useAgentSession } from '@/hooks/useAgentSession';
+import { Clock, Phone, XCircle } from 'lucide-react';
 
 interface SessionStat {
   sessionId: string;
@@ -67,9 +65,6 @@ function CountdownTimer({ scheduledAt }: { scheduledAt: string }) {
 }
 
 export default function WhatsAppQueuePage() {
-  const { t } = useTranslation();
-  const session = useAgentSession();
-  
   const [messages, setMessages] = useState<QueueMessage[]>([]);
   const [sessions, setSessions] = useState<SessionStat[]>([]);
   const [totals, setTotals] = useState<QueueTotals | null>(null);

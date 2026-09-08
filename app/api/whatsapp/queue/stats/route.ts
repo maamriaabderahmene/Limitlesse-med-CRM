@@ -3,7 +3,7 @@ import { requireAuth } from '@/lib/utils/roleGuard';
 import { successResponse, errorResponse } from '@/lib/utils/apiResponse';
 import { QueueService } from '@/lib/services/queue.service';
 
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   const { error, user } = await requireAuth();
   if (error) return error;
 
