@@ -2,24 +2,24 @@ import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/utils/roleGuard';
 import { successResponse, errorResponse, paginatedResponse } from '@/lib/utils/apiResponse';
-import connectDB from '@/lib/db';
-import { nanoid } from 'nanoid';
-import WhatsAppSession from '@/models/WhatsAppSession';
-import AgentWhatsAppSession from '@/models/AgentWhatsAppSession';
-import WhatsAppQueueMessage from '@/models/WhatsAppQueueMessage';
+import { QueueService } from '@/lib/services/queue.service';
 
-const postSchema = z.object({
+const createQueueSchema = z.object({
   whatsappSessionId: z.string().min(1),
   contacts: z.array(z.object({
-    id: z.string().min(1),
-    name: z.string().optional(),
+    contactId: z.string().min(1),
+    contactName: z.string().min(1),
     phone: z.string().min(1),
   })).min(1),
-  message: z.string().optional(),
+  contactType: z.enum(['CLIENT', 'BUSINESS']),
+  message: z.string().min(1),
+  messageType: z.enum(['text', 'template', 'image', 'video', 'audio', 'document']).default('text'),
   templateId: z.string().optional(),
   templateName: z.string().optional(),
-  contactType: z.enum(['CLIENT', 'BUSINESS']),
-  campaignName: z.string().optional(),
+  templateVars: z.record(z.any()).optional(),
+  mediaUrl: z.string().optional(),
+  mediaCaption: z.string().optional(),
+  mediaFilename: z.string().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -28,83 +28,30 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const parsed = postSchema.safeParse(body);
+    const parsed = createQueueSchema.safeParse(body);
     if (!parsed.success) {
       return errorResponse('VALIDATION_ERROR', 'Invalid request body', 400);
     }
 
-    const { whatsappSessionId, contacts, message, templateId, templateName, contactType, campaignName } = parsed.data;
-    if (!message && !templateName) {
-      return errorResponse('VALIDATION_ERROR', 'Either message or templateName is required', 400);
+    const input = parsed.data;
+
+    // Validate session access
+    const access = await QueueService.validateSessionAccess(user.id, user.role, input.whatsappSessionId);
+    if (!access.valid) {
+      return errorResponse('FORBIDDEN', access.error || 'Session access denied', 403);
     }
 
-    await connectDB();
-    
-    const session = await WhatsAppSession.findById(whatsappSessionId);
-    if (!session) {
-      return errorResponse('NOT_FOUND', 'WhatsApp session not found', 404);
-    }
-
-    let hasPermission = false;
-    if (user!.role === 'ADMIN') {
-      hasPermission = true;
-    } else if (session.createdBy.toString() === user!.id) {
-      hasPermission = true;
-    } else {
-      const agentSession = await AgentWhatsAppSession.findOne({ agentId: user!.id, openwaSessionId: session.openwaId });
-      if (agentSession) {
-        hasPermission = true;
-      }
-    }
-
-    if (!hasPermission) {
-      return errorResponse('FORBIDDEN', 'No permission for this session', 403);
-    }
-
-    const campaignId = nanoid();
-
-    // Find the latest scheduled message for this session
-    const latestQueue = await WhatsAppQueueMessage.findOne({
-      whatsappSessionId,
-      status: { $in: ['PENDING', 'PROCESSING'] }
-    }).sort({ scheduledAt: -1 }).lean();
-
-    let nextScheduleTime = Date.now() + 30000; // start 30s from now
-    if (latestQueue && latestQueue.scheduledAt.getTime() > Date.now()) {
-      nextScheduleTime = latestQueue.scheduledAt.getTime();
-    }
-    
-    // Add randomness for the very first message
-    nextScheduleTime += Math.floor(Math.random() * 10000) + 30000; // 30-40s
-
-    const docs = contacts.map(contact => {
-      const scheduledAt = new Date(nextScheduleTime);
-      nextScheduleTime += Math.floor(Math.random() * 10000) + 30000; // 30-40s gap
-
-      return {
-        queueId: nanoid(),
-        campaignId,
-        campaignName: campaignName || '',
-        userId: user!.id,
-        createdBy: user!.id,
-        whatsappSessionId,
-        contactId: contact.id,
-        contactType,
-        phone: contact.phone,
-        message: message || '',
-        templateId: templateId || null,
-        templateName: templateName || null,
-        status: 'PENDING',
-        scheduledAt,
-      };
+    // Create messages
+    const result = await QueueService.createQueueMessages({
+      userId: user.id,
+      createdBy: user.email,
+      ...input,
     });
 
-    await WhatsAppQueueMessage.insertMany(docs);
-
-    return successResponse({ queued: docs.length, campaignId, sessionPhone: session.phone });
+    return successResponse(result);
   } catch (err) {
-    console.error('[whatsapp/queue/post] Error:', err);
-    return errorResponse('INTERNAL', 'Internal server error', 500);
+    const message = err instanceof Error ? err.message : 'Queue creation failed';
+    return errorResponse('QUEUE_CREATE_FAILED', message, 500);
   }
 }
 
@@ -114,39 +61,25 @@ export async function GET(req: NextRequest) {
 
   try {
     const { searchParams } = new URL(req.url);
-    const whatsappSessionId = searchParams.get('whatsappSessionId');
-    const status = searchParams.get('status');
-    const contactType = searchParams.get('contactType');
-    const campaignId = searchParams.get('campaignId');
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '10');
+    const params = {
+      whatsappSessionId: searchParams.get('whatsappSessionId') || undefined,
+      status: searchParams.get('status') || undefined,
+      contactType: searchParams.get('contactType') || undefined,
+      campaignId: searchParams.get('campaignId') || undefined,
+      search: searchParams.get('search') || undefined,
+      page: searchParams.get('page') ? parseInt(searchParams.get('page')!, 10) : undefined,
+      limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : undefined,
+    };
 
-    await connectDB();
+    const { data, total, page, limit } = await QueueService.getQueueMessages({
+      userId: user.id,
+      userRole: user.role,
+      ...params,
+    });
 
-    const query: any = {};
-    if (user!.role !== 'ADMIN') {
-      query.userId = user!.id;
-    }
-    if (whatsappSessionId) query.whatsappSessionId = whatsappSessionId;
-    if (status) query.status = status;
-    if (contactType) query.contactType = contactType;
-    if (campaignId) query.campaignId = campaignId;
-
-    const skip = (page - 1) * limit;
-
-    const [data, total] = await Promise.all([
-      WhatsAppQueueMessage.find(query)
-        .sort({ scheduledAt: 1 })
-        .skip(skip)
-        .limit(limit)
-        .populate('whatsappSessionId', 'phone name')
-        .lean(),
-      WhatsAppQueueMessage.countDocuments(query)
-    ]);
-
-    return paginatedResponse(data, total, page, limit, req);
+    return paginatedResponse(data, total, page, limit);
   } catch (err) {
-    console.error('[whatsapp/queue/get] Error:', err);
-    return errorResponse('INTERNAL', 'Internal server error', 500);
+    const message = err instanceof Error ? err.message : 'Fetch failed';
+    return errorResponse('QUEUE_FETCH_FAILED', message, 500);
   }
 }

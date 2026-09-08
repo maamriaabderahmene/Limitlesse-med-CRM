@@ -1,184 +1,158 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import {
-  Box, Typography, Button, Stack, TextField, Chip, Select, MenuItem,
-  FormControl, InputLabel, Card, CardContent, IconButton, Tooltip,
-  Dialog, DialogTitle, DialogContent, DialogActions,
-} from '@mui/material';
+import { useState, useEffect, useMemo } from 'react';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
-import {
-  Clock, RefreshCw, XCircle, Filter, Search, Wifi, WifiOff,
-  ChevronDown, ChevronUp, Loader2,
-} from 'lucide-react';
+import { Box, Typography, Button, Stack, TextField, Chip, Select, MenuItem, FormControl, InputLabel, Card, CardContent, Grid, IconButton } from '@mui/material';
+import { Clock, Send, AlertCircle, Phone, RefreshCw, XCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useAgentSession } from '@/hooks/useAgentSession';
 
-interface QueueItem {
-  _id: string;
-  queueId: string;
-  campaignId: string;
-  campaignName: string;
-  whatsappSessionId: {
-    _id: string;
-    phone: string;
-    name: string;
-    status: string;
-  } | string;
-  contactId: string;
-  contactType: 'CLIENT' | 'BUSINESS';
-  phone: string;
-  message: string;
-  templateName: string | null;
-  status: 'PENDING' | 'PROCESSING' | 'SENT' | 'FAILED' | 'CANCELLED';
-  scheduledAt: string;
-  attempts: number;
-  lastError: string | null;
-  createdAt: string;
-}
-
-interface SessionStats {
+interface SessionStat {
   sessionId: string;
-  phone: string;
+  phoneNumber: string;
   sessionName: string;
-  sessionStatus: string;
   pending: number;
   processing: number;
   failed: number;
+  sent: number;
+  total: number;
   nextScheduledAt: string | null;
 }
 
-interface QueueStats {
-  sessions: SessionStats[];
-  totals: {
-    totalQueued: number;
-    totalProcessing: number;
-    totalFailed: number;
-    sentToday: number;
-  };
+interface QueueTotals {
+  sentToday: number;
+  failedToday: number;
+  cancelledToday: number;
+  totalToday: number;
 }
 
-function Countdown({ targetDate }: { targetDate: string }) {
-  const [seconds, setSeconds] = useState(0);
+interface QueueMessage {
+  queueId: string;
+  campaignId?: string;
+  contactName: string;
+  contactType: 'CLIENT' | 'BUSINESS';
+  phone: string;
+  message: string;
+  messageType: string;
+  templateName?: string;
+  status: 'PENDING' | 'PROCESSING' | 'SENT' | 'FAILED' | 'CANCELLED';
+  scheduledAt: string;
+  attempts: number;
+  lastError?: string;
+  whatsappSessionId?: { phoneNumber: string; name: string; openwaSessionId: string };
+}
+
+function CountdownTimer({ scheduledAt }: { scheduledAt: string }) {
+  const [timeLeft, setTimeLeft] = useState<number>(0);
 
   useEffect(() => {
+    const target = new Date(scheduledAt).getTime();
+    
     const update = () => {
-      const diff = Math.max(0, Math.floor((new Date(targetDate).getTime() - Date.now()) / 1000));
-      setSeconds(diff);
+      const now = new Date().getTime();
+      const diff = Math.max(0, Math.floor((target - now) / 1000));
+      setTimeLeft(diff);
     };
+    
     update();
-    const interval = setInterval(update, 1000);
-    return () => clearInterval(interval);
-  }, [targetDate]);
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [scheduledAt]);
 
-  if (seconds <= 0) return <Chip label="Due" size="small" color="warning" />;
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return (
-    <Typography variant="body2" fontFamily="monospace" fontWeight={600}>
-      {mins > 0 ? `${mins}m ` : ''}{String(secs).padStart(2, '0')}s
-    </Typography>
-  );
+  if (timeLeft <= 0) return <span>00:00</span>;
+
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  return <span>{m.toString().padStart(2, '0')}:{s.toString().padStart(2, '0')}</span>;
 }
-
-const statusColors: Record<string, 'default' | 'warning' | 'info' | 'success' | 'error'> = {
-  PENDING: 'default',
-  PROCESSING: 'info',
-  SENT: 'success',
-  FAILED: 'error',
-  CANCELLED: 'warning',
-};
 
 export default function WhatsAppQueuePage() {
-  const [items, setItems] = useState<QueueItem[]>([]);
-  const [stats, setStats] = useState<QueueStats | null>(null);
+  const { t } = useTranslation();
+  const session = useAgentSession();
+  
+  const [messages, setMessages] = useState<QueueMessage[]>([]);
+  const [sessions, setSessions] = useState<SessionStat[]>([]);
+  const [totals, setTotals] = useState<QueueTotals | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(0);
-  const [total, setTotal] = useState(0);
-
+  
   // Filters
-  const [sessionFilter, setSessionFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [contactTypeFilter, setContactTypeFilter] = useState('all');
-  const [campaignFilter, setCampaignFilter] = useState('');
   const [search, setSearch] = useState('');
-  const [showStats, setShowStats] = useState(true);
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [sessionFilter, setSessionFilter] = useState('ALL');
+  const [typeFilter, setTypeFilter] = useState('ALL');
+  const [campaignIdFilter, setCampaignIdFilter] = useState('');
+  
+  const [page, setPage] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(false);
 
-  // Cancel dialog
-  const [cancelDialog, setCancelDialog] = useState<{ open: boolean; ids: string[]; campaignId?: string }>({
-    open: false, ids: [], campaignId: undefined,
-  });
-  const [cancelling, setCancelling] = useState(false);
-
-  const loadQueue = useCallback(async () => {
-    setLoading(true);
+  const loadData = async () => {
     try {
-      const params = new URLSearchParams({ page: String(page + 1), limit: '25' });
-      if (sessionFilter !== 'all') params.set('whatsappSessionId', sessionFilter);
-      if (statusFilter !== 'all') params.set('status', statusFilter);
-      if (contactTypeFilter !== 'all') params.set('contactType', contactTypeFilter);
-      if (campaignFilter) params.set('campaignId', campaignFilter);
+      const params = new URLSearchParams({ page: String(page + 1), limit: '20' });
       if (search) params.set('search', search);
-      const res = await fetch(`/api/whatsapp/queue?${params}`);
-      const json = await res.json();
-      if (json.success) {
-        setItems(json.data || []);
-        setTotal(json.meta?.total || 0);
+      if (statusFilter !== 'ALL') params.set('status', statusFilter);
+      if (sessionFilter !== 'ALL') params.set('sessionId', sessionFilter);
+      if (typeFilter !== 'ALL') params.set('contactType', typeFilter);
+      if (campaignIdFilter) params.set('campaignId', campaignIdFilter);
+
+      const [queueRes, statsRes] = await Promise.all([
+        fetch(`/api/whatsapp/queue?${params}`),
+        fetch(`/api/whatsapp/queue/stats`)
+      ]);
+
+      const queueJson = await queueRes.json();
+      if (queueJson.success) {
+        setMessages(queueJson.data || []);
+        setTotalItems(queueJson.meta?.total || 0);
       }
-    } catch {
-      console.error('Failed to load queue');
-    }
-    setLoading(false);
-  }, [page, sessionFilter, statusFilter, contactTypeFilter, campaignFilter, search]);
 
-  const loadStats = useCallback(async () => {
-    try {
-      const res = await fetch('/api/whatsapp/queue/stats');
-      const json = await res.json();
-      if (json.success) setStats(json.data);
-    } catch {
-      console.error('Failed to load stats');
-    }
-  }, []);
-
-  useEffect(() => {
-    loadQueue();
-  }, [loadQueue]);
-
-  useEffect(() => {
-    loadStats();
-    const interval = setInterval(loadStats, 10000);
-    return () => clearInterval(interval);
-  }, [loadStats]);
-
-  const handleCancel = async () => {
-    setCancelling(true);
-    try {
-      const body: Record<string, unknown> = {};
-      if (cancelDialog.campaignId) {
-        body.campaignId = cancelDialog.campaignId;
-      } else {
-        body.queueIds = cancelDialog.ids;
+      const statsJson = await statsRes.json();
+      if (statsJson.success) {
+        setSessions(statsJson.data?.sessions || []);
+        setTotals(statsJson.data?.totals || null);
       }
-      await fetch('/api/whatsapp/queue/cancel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      setCancelDialog({ open: false, ids: [], campaignId: undefined });
-      setSelectedIds(new Set());
-      loadQueue();
-      loadStats();
-    } catch {
-      console.error('Failed to cancel');
+    } catch (error) {
+      console.error('Failed to load queue data', error);
+    } finally {
+      setLoading(false);
     }
-    setCancelling(false);
   };
 
-  const getSessionInfo = (item: QueueItem) => {
-    if (typeof item.whatsappSessionId === 'object' && item.whatsappSessionId) {
-      return item.whatsappSessionId;
+  useEffect(() => {
+    setLoading(true);
+    loadData();
+    const timer = setInterval(loadData, 5000);
+    return () => clearInterval(timer);
+  }, [page, search, statusFilter, sessionFilter, typeFilter, campaignIdFilter]);
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === messages.length && messages.length > 0) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(messages.map((m) => m.queueId)));
     }
-    return { _id: String(item.whatsappSessionId), phone: '—', name: '—', status: 'unknown' };
+  };
+
+  const handleCancelSelected = async () => {
+    for (const id of Array.from(selectedIds)) {
+      await fetch(`/api/whatsapp/queue/${id}`, { method: 'DELETE' });
+    }
+    setSelectedIds(new Set());
+    loadData();
+  };
+
+  const handleCancelMessage = async (id: string) => {
+    await fetch(`/api/whatsapp/queue/${id}`, { method: 'DELETE' });
+    loadData();
   };
 
   const columns: GridColDef[] = [
@@ -188,118 +162,98 @@ export default function WhatsAppQueuePage() {
       width: 48,
       sortable: false,
       filterable: false,
+      renderHeader: () => (
+        <input
+          type="checkbox"
+          checked={messages.length > 0 && selectedIds.size === messages.length}
+          onChange={toggleSelectAll}
+        />
+      ),
       renderCell: (params) => (
         <input
           type="checkbox"
-          checked={selectedIds.has(params.row.queueId as string)}
-          onChange={() => {
-            setSelectedIds((prev) => {
-              const next = new Set(prev);
-              const id = params.row.queueId as string;
-              if (next.has(id)) next.delete(id);
-              else next.add(id);
-              return next;
-            });
-          }}
+          checked={selectedIds.has(params.row.queueId)}
+          onChange={() => toggleSelect(params.row.queueId)}
         />
       ),
     },
-    {
-      field: 'whatsappSession',
-      headerName: 'WhatsApp',
-      width: 150,
-      renderCell: (params) => {
-        const session = getSessionInfo(params.row as QueueItem);
-        return (
-          <Stack direction="row" alignItems="center" spacing={0.5}>
-            {session.status === 'READY' ? (
-              <Wifi size={14} color="#22c55e" />
-            ) : (
-              <WifiOff size={14} color="#ef4444" />
-            )}
-            <Typography variant="body2" noWrap>{session.phone || session.name}</Typography>
-          </Stack>
-        );
-      },
-    },
+    { field: 'contactName', headerName: 'Contact Name', flex: 1, minWidth: 150 },
+    { field: 'phone', headerName: 'Phone', width: 140 },
     {
       field: 'contactType',
       headerName: 'Type',
-      width: 90,
+      width: 100,
       renderCell: (params) => (
-        <Chip
-          label={params.value as string}
-          size="small"
-          variant="outlined"
-          color={params.value === 'CLIENT' ? 'primary' : 'secondary'}
+        <Chip 
+          label={params.value} 
+          size="small" 
+          color={params.value === 'BUSINESS' ? 'primary' : 'default'} 
+          variant="outlined" 
         />
-      ),
+      )
     },
-    { field: 'phone', headerName: 'Phone', width: 140 },
-    {
-      field: 'message',
-      headerName: 'Message',
-      flex: 1,
+    { 
+      field: 'message', 
+      headerName: 'Message', 
+      flex: 1, 
       minWidth: 200,
-      renderCell: (params) => {
-        const row = params.row as QueueItem;
-        const display = row.templateName ? `📝 ${row.templateName}` : (row.message || '—');
-        return (
-          <Tooltip title={row.message || ''}>
-            <Typography variant="body2" noWrap>{display}</Typography>
-          </Tooltip>
-        );
-      },
+      renderCell: (params) => (
+        <Typography variant="body2" noWrap sx={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+          {params.value}
+        </Typography>
+      )
     },
+    { field: 'templateName', headerName: 'Template', width: 130 },
     {
       field: 'status',
       headerName: 'Status',
-      width: 110,
-      renderCell: (params) => (
-        <Chip
-          label={params.value as string}
-          size="small"
-          color={statusColors[params.value as string] || 'default'}
-        />
-      ),
+      width: 120,
+      renderCell: (params) => {
+        let color: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning' = 'default';
+        if (params.value === 'PENDING') color = 'info';
+        if (params.value === 'PROCESSING') color = 'warning';
+        if (params.value === 'FAILED') color = 'error';
+        if (params.value === 'SENT') color = 'success';
+        
+        return <Chip label={params.value} size="small" color={color} />;
+      }
+    },
+    { 
+      field: 'whatsappSessionId', 
+      headerName: 'Session', 
+      width: 140,
+      valueGetter: (_value: unknown, row: Record<string, unknown>) => {
+        const wa = row.whatsappSessionId as { phoneNumber: string } | undefined;
+        return wa?.phoneNumber || '-';
+      }
     },
     {
       field: 'scheduledAt',
-      headerName: 'Scheduled',
-      width: 120,
-      renderCell: (params) => {
-        const date = params.value as string;
-        if (!date) return '—';
-        return <Countdown targetDate={date} />;
-      },
-    },
-    {
-      field: 'attempts',
-      headerName: 'Tries',
-      width: 60,
-      align: 'center',
-    },
-    {
-      field: 'campaignName',
-      headerName: 'Campaign',
-      width: 140,
-      renderCell: (params) => (
-        <Typography variant="body2" noWrap>{(params.value as string) || '—'}</Typography>
-      ),
-    },
-    {
-      field: 'lastError',
-      headerName: 'Error',
+      headerName: 'Scheduled At',
       width: 160,
+      valueGetter: (_value: unknown, row: Record<string, unknown>) => {
+        return new Date(row.scheduledAt as string).toLocaleString();
+      }
+    },
+    {
+      field: 'countdown',
+      headerName: 'Countdown',
+      width: 100,
       renderCell: (params) => {
-        const err = params.value as string | null;
-        if (!err) return '—';
-        return (
-          <Tooltip title={err}>
-            <Typography variant="body2" color="error" noWrap>{err}</Typography>
-          </Tooltip>
-        );
-      },
+        if (params.row.status !== 'PENDING') return '-';
+        return <CountdownTimer scheduledAt={params.row.scheduledAt} />;
+      }
+    },
+    { field: 'attempts', headerName: 'Attempts', width: 80 },
+    { 
+      field: 'lastError', 
+      headerName: 'Error', 
+      width: 150,
+      renderCell: (params) => (
+        <Typography variant="body2" color="error.main" noWrap sx={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+          {params.value || '-'}
+        </Typography>
+      )
     },
     {
       field: 'actions',
@@ -308,191 +262,166 @@ export default function WhatsAppQueuePage() {
       sortable: false,
       filterable: false,
       renderCell: (params) => {
-        const row = params.row as QueueItem;
-        if (row.status !== 'PENDING') return null;
-        return (
-          <Tooltip title="Cancel">
-            <IconButton
-              size="small"
+        if (params.row.status === 'PENDING' || params.row.status === 'PROCESSING') {
+          return (
+            <IconButton 
+              size="small" 
               color="error"
-              onClick={() => setCancelDialog({ open: true, ids: [row.queueId] })}
+              onClick={() => handleCancelMessage(params.row.queueId)}
             >
-              <XCircle size={16} />
+              <XCircle size={18} />
             </IconButton>
-          </Tooltip>
-        );
-      },
-    },
+          );
+        }
+        return null;
+      }
+    }
   ];
 
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
       <Stack direction="row" alignItems="center" spacing={1.5} mb={3}>
         <Clock size={28} />
-        <Typography variant="h5" fontWeight={700}>Message Queue</Typography>
-        <Box flex={1} />
-        <Button
-          size="small"
-          variant="outlined"
-          startIcon={<RefreshCw size={16} />}
-          onClick={() => { loadQueue(); loadStats(); }}
-        >
-          Refresh
-        </Button>
-        <Button
-          size="small"
-          variant="text"
-          onClick={() => setShowStats(!showStats)}
-          endIcon={showStats ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-        >
-          {showStats ? 'Hide Stats' : 'Show Stats'}
-        </Button>
+        <Typography variant="h5" fontWeight={700}>WhatsApp Queue</Typography>
       </Stack>
 
-      {/* Session Stats Cards */}
-      {showStats && stats && (
-        <Box sx={{ mb: 3 }}>
-          {/* Totals bar */}
-          <Stack direction="row" spacing={2} mb={2} flexWrap="wrap" useFlexGap>
-            <Chip label={`⏳ Queued: ${stats.totals?.totalQueued ?? 0}`} variant="outlined" />
-            <Chip label={`🔄 Processing: ${stats.totals?.totalProcessing ?? 0}`} color="info" variant="outlined" />
-            <Chip label={`❌ Failed: ${stats.totals?.totalFailed ?? 0}`} color="error" variant="outlined" />
-            <Chip label={`✅ Sent Today: ${stats.totals?.sentToday ?? 0}`} color="success" variant="outlined" />
-          </Stack>
-
-          {/* Per-session cards */}
-          <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
-            {(stats.sessions || []).map((s) => (
-              <Card
-                key={s.sessionId}
-                variant="outlined"
-                sx={{
-                  minWidth: 220,
-                  cursor: 'pointer',
-                  borderColor: sessionFilter === s.sessionId ? 'primary.main' : 'divider',
-                  borderWidth: sessionFilter === s.sessionId ? 2 : 1,
-                }}
-                onClick={() => setSessionFilter(sessionFilter === s.sessionId ? 'all' : s.sessionId)}
-              >
-                <CardContent sx={{ py: 1.5, px: 2, '&:last-child': { pb: 1.5 } }}>
-                  <Stack direction="row" alignItems="center" spacing={1} mb={0.5}>
-                    {s.sessionStatus === 'READY' ? (
-                      <Wifi size={14} color="#22c55e" />
-                    ) : (
-                      <WifiOff size={14} color="#ef4444" />
-                    )}
-                    <Typography variant="subtitle2" fontWeight={700}>
-                      {s.phone || s.sessionName}
+      {/* Sessions Stats */}
+      <Grid container spacing={3} sx={{ mb: 4 }}>
+        {sessions.map((sess) => (
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={sess.sessionId}>
+            <Card sx={{ borderRadius: 2, boxShadow: 1, border: '1px solid', borderColor: 'divider' }}>
+              <CardContent sx={{ pb: '16px !important' }}>
+                <Stack direction="row" alignItems="center" spacing={1} mb={2}>
+                  <Phone size={18} />
+                  <Typography variant="subtitle1" fontWeight={600}>{sess.phoneNumber}</Typography>
+                </Stack>
+                <Stack spacing={1}>
+                  <Stack direction="row" justifyContent="space-between">
+                    <Typography variant="body2" color="text.secondary">Queued</Typography>
+                    <Typography variant="body2" fontWeight={600}>{sess.pending}</Typography>
+                  </Stack>
+                  <Stack direction="row" justifyContent="space-between">
+                    <Typography variant="body2" color="text.secondary">Processing</Typography>
+                    <Typography variant="body2" fontWeight={600} color="warning.main">{sess.processing}</Typography>
+                  </Stack>
+                  <Stack direction="row" justifyContent="space-between">
+                    <Typography variant="body2" color="text.secondary">Next Message</Typography>
+                    <Typography variant="body2" fontWeight={600}>
+                      {sess.nextScheduledAt ? <CountdownTimer scheduledAt={sess.nextScheduledAt} /> : '-'}
                     </Typography>
                   </Stack>
-                  <Stack direction="row" spacing={1.5} alignItems="center">
-                    <Typography variant="caption">⏳ {s.pending}</Typography>
-                    <Typography variant="caption">🔄 {s.processing}</Typography>
-                    {s.failed > 0 && (
-                      <Typography variant="caption" color="error">❌ {s.failed}</Typography>
-                    )}
-                  </Stack>
-                  {s.nextScheduledAt && (
-                    <Stack direction="row" spacing={0.5} alignItems="center" mt={0.5}>
-                      <Typography variant="caption" color="text.secondary">⏱ Next:</Typography>
-                      <Countdown targetDate={s.nextScheduledAt} />
-                    </Stack>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-            {(!stats.sessions || stats.sessions.length === 0) && (
-              <Typography variant="body2" color="text.secondary" sx={{ p: 2 }}>
-                No active queues
-              </Typography>
-            )}
-          </Stack>
-        </Box>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* Totals Bar */}
+      {totals && (
+        <Stack direction="row" spacing={3} sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+          <Box>
+            <Typography variant="caption" color="text.secondary">Total Queued</Typography>
+            <Typography variant="h6">{sessions.reduce((acc, s) => acc + s.pending, 0)}</Typography>
+          </Box>
+          <Box>
+            <Typography variant="caption" color="text.secondary">Processing</Typography>
+            <Typography variant="h6" color="warning.main">{sessions.reduce((acc, s) => acc + s.processing, 0)}</Typography>
+          </Box>
+          <Box>
+            <Typography variant="caption" color="text.secondary">Failed Today</Typography>
+            <Typography variant="h6" color="error.main">{totals.failedToday}</Typography>
+          </Box>
+          <Box>
+            <Typography variant="caption" color="text.secondary">Sent Today</Typography>
+            <Typography variant="h6" color="success.main">{totals.sentToday}</Typography>
+          </Box>
+        </Stack>
       )}
 
       {/* Filters */}
       <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
         <TextField
           size="small"
-          placeholder="Search phone, message..."
+          placeholder="Search..."
           value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-          sx={{ minWidth: 220 }}
-          InputProps={{ startAdornment: <Search size={16} style={{ marginRight: 8, opacity: 0.5 }} /> }}
+          onChange={(e) => setSearch(e.target.value)}
+          sx={{ minWidth: 200 }}
         />
-        <FormControl size="small" sx={{ minWidth: 160 }}>
+        
+        <FormControl size="small" sx={{ minWidth: 150 }}>
           <InputLabel>Session</InputLabel>
           <Select
             label="Session"
             value={sessionFilter}
-            onChange={(e) => { setSessionFilter(e.target.value); setPage(0); }}
+            onChange={(e) => setSessionFilter(e.target.value)}
           >
-            <MenuItem value="all">All Sessions</MenuItem>
-            {(stats?.sessions || []).map((s) => (
-              <MenuItem key={s.sessionId} value={s.sessionId}>
-                {s.phone || s.sessionName}
-              </MenuItem>
+            <MenuItem value="ALL">All Sessions</MenuItem>
+            {sessions.map(s => (
+              <MenuItem key={s.sessionId} value={s.sessionId}>{s.phoneNumber}</MenuItem>
             ))}
           </Select>
         </FormControl>
-        <FormControl size="small" sx={{ minWidth: 130 }}>
+
+        <FormControl size="small" sx={{ minWidth: 150 }}>
           <InputLabel>Status</InputLabel>
           <Select
             label="Status"
             value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
+            onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <MenuItem value="all">All</MenuItem>
+            <MenuItem value="ALL">All Statuses</MenuItem>
             <MenuItem value="PENDING">Pending</MenuItem>
             <MenuItem value="PROCESSING">Processing</MenuItem>
+            <MenuItem value="SENT">Sent</MenuItem>
             <MenuItem value="FAILED">Failed</MenuItem>
+            <MenuItem value="CANCELLED">Cancelled</MenuItem>
           </Select>
         </FormControl>
-        <FormControl size="small" sx={{ minWidth: 130 }}>
+
+        <FormControl size="small" sx={{ minWidth: 150 }}>
           <InputLabel>Type</InputLabel>
           <Select
             label="Type"
-            value={contactTypeFilter}
-            onChange={(e) => { setContactTypeFilter(e.target.value); setPage(0); }}
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
           >
-            <MenuItem value="all">All</MenuItem>
+            <MenuItem value="ALL">All Types</MenuItem>
             <MenuItem value="CLIENT">Client</MenuItem>
             <MenuItem value="BUSINESS">Business</MenuItem>
           </Select>
         </FormControl>
+
         <TextField
           size="small"
           placeholder="Campaign ID"
-          value={campaignFilter}
-          onChange={(e) => { setCampaignFilter(e.target.value); setPage(0); }}
-          sx={{ minWidth: 140 }}
-          InputProps={{ startAdornment: <Filter size={14} style={{ marginRight: 6, opacity: 0.5 }} /> }}
+          value={campaignIdFilter}
+          onChange={(e) => setCampaignIdFilter(e.target.value)}
+          sx={{ minWidth: 150 }}
         />
       </Stack>
 
-      {/* Data Grid */}
-      <Box sx={{ height: 520 }}>
+      <Box sx={{ height: 600 }}>
         <DataGrid
-          rows={items}
+          rows={messages}
           columns={columns}
           loading={loading}
-          getRowId={(row) => row._id}
-          rowCount={total}
+          getRowId={(row) => row.queueId}
+          rowCount={totalItems}
           paginationMode="server"
-          pageSizeOptions={[25]}
-          paginationModel={{ page, pageSize: 25 }}
+          pageSizeOptions={[20]}
+          paginationModel={{ page, pageSize: 20 }}
           onPaginationModelChange={(m) => setPage(m.page)}
-          getRowHeight={() => 48}
+          getRowHeight={() => 52}
           disableRowSelectionOnClick
           sx={{
             border: 'none',
             '& .MuiDataGrid-cell:focus': { outline: 'none' },
+            '& .MuiDataGrid-row.selected': { bgcolor: 'success.lighter' },
           }}
         />
       </Box>
 
-      {/* Bulk action bar */}
       {selectedIds.size > 0 && (
         <Box
           sx={{
@@ -517,43 +446,13 @@ export default function WhatsAppQueuePage() {
           <Button
             variant="contained"
             color="error"
-            size="small"
             startIcon={<XCircle size={16} />}
-            onClick={() =>
-              setCancelDialog({ open: true, ids: Array.from(selectedIds) })
-            }
+            onClick={handleCancelSelected}
           >
             Cancel Selected
           </Button>
         </Box>
       )}
-
-      {/* Cancel confirmation dialog */}
-      <Dialog open={cancelDialog.open} onClose={() => setCancelDialog({ open: false, ids: [] })}>
-        <DialogTitle>Cancel Messages</DialogTitle>
-        <DialogContent>
-          <Typography>
-            {cancelDialog.campaignId
-              ? `Cancel all pending messages in campaign ${cancelDialog.campaignId}?`
-              : `Cancel ${cancelDialog.ids.length} selected message(s)?`}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            Only PENDING messages will be cancelled. Messages already being processed cannot be cancelled.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCancelDialog({ open: false, ids: [] })}>Keep</Button>
-          <Button
-            variant="contained"
-            color="error"
-            onClick={handleCancel}
-            disabled={cancelling}
-            startIcon={cancelling ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />}
-          >
-            {cancelling ? 'Cancelling...' : 'Cancel Messages'}
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Box>
   );
 }

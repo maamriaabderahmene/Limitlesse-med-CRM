@@ -44,6 +44,8 @@ const CHECK_ONCE_PREFIXES = [
   '/whatsapp/webhooks',
   '/whatsapp/admin',
   '/whatsapp/sessions',
+  '/whatsapp/queue',
+  '/whatsapp/history',
   '/clients',
   '/businesses',
 ];

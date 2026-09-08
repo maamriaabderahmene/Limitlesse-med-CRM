@@ -1,347 +1,274 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import {
-  Box, Typography, Button, Stack, TextField, Chip, Select, MenuItem,
-  FormControl, InputLabel, Tooltip, Card, CardContent,
-} from '@mui/material';
+import { useState, useEffect } from 'react';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
-import {
-  History, RefreshCw, Search, Filter, CheckCircle, XCircle, Ban,
-  ChevronDown, ChevronUp,
-} from 'lucide-react';
+import { Box, Typography, Stack, TextField, Chip, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
+import { Clock, CheckCircle, XCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useAgentSession } from '@/hooks/useAgentSession';
 
-interface HistoryItem {
-  _id: string;
+interface HistoryMessage {
   historyId: string;
   queueId: string;
-  campaignId: string;
-  campaignName: string;
-  whatsappSessionId: {
-    _id: string;
-    phone: string;
-    name: string;
-  } | string;
-  contactId: string;
+  campaignId?: string;
+  contactName: string;
   contactType: 'CLIENT' | 'BUSINESS';
   phone: string;
   message: string;
-  templateName: string | null;
+  messageType: string;
+  templateName?: string;
   status: 'SUCCESS' | 'FAILED' | 'CANCELLED';
   scheduledAt: string;
-  sentAt: string | null;
+  sentAt?: string;
   attempts: number;
-  error: string | null;
-  providerMessageId: string | null;
-  createdAt: string;
-}
-
-interface HistoryStats {
-  totalSuccess: number;
-  totalFailed: number;
-  totalCancelled: number;
-  sentToday: number;
-  failedToday: number;
-}
-
-const statusColors: Record<string, 'success' | 'error' | 'warning' | 'default'> = {
-  SUCCESS: 'success',
-  FAILED: 'error',
-  CANCELLED: 'warning',
-};
-
-const statusIcons: Record<string, React.ReactNode> = {
-  SUCCESS: <CheckCircle size={14} />,
-  FAILED: <XCircle size={14} />,
-  CANCELLED: <Ban size={14} />,
-};
-
-function formatDate(date: string | null) {
-  if (!date) return '—';
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).format(new Date(date));
+  error?: string;
+  providerMessageId?: string;
+  openwaSessionId?: string;
+  sessionPhoneNumber?: string;
 }
 
 export default function WhatsAppHistoryPage() {
-  const [items, setItems] = useState<HistoryItem[]>([]);
-  const [stats, setStats] = useState<HistoryStats | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(0);
-  const [total, setTotal] = useState(0);
-
+  const { t } = useTranslation();
+  const session = useAgentSession();
+  
+  const [history, setHistory] = useState<HistoryMessage[]>([]);
+  const [sessions, setSessions] = useState<{sessionId: string, phoneNumber: string}[]>([]);
+  
   // Filters
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [contactTypeFilter, setContactTypeFilter] = useState('all');
-  const [campaignFilter, setCampaignFilter] = useState('');
   const [search, setSearch] = useState('');
-  const [showStats, setShowStats] = useState(true);
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [sessionFilter, setSessionFilter] = useState('ALL');
+  const [typeFilter, setTypeFilter] = useState('ALL');
+  const [campaignIdFilter, setCampaignIdFilter] = useState('');
+  
+  const [page, setPage] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(false);
 
-  const loadHistory = useCallback(async () => {
-    setLoading(true);
+  const loadData = async () => {
     try {
-      const params = new URLSearchParams({ page: String(page + 1), limit: '25' });
-      if (statusFilter !== 'all') params.set('status', statusFilter);
-      if (contactTypeFilter !== 'all') params.set('contactType', contactTypeFilter);
-      if (campaignFilter) params.set('campaignId', campaignFilter);
+      const params = new URLSearchParams({ page: String(page + 1), limit: '20' });
       if (search) params.set('search', search);
-      const res = await fetch(`/api/whatsapp/history?${params}`);
+      if (statusFilter !== 'ALL') params.set('status', statusFilter);
+      if (sessionFilter !== 'ALL') params.set('sessionId', sessionFilter);
+      if (typeFilter !== 'ALL') params.set('contactType', typeFilter);
+      if (campaignIdFilter) params.set('campaignId', campaignIdFilter);
+
+      const res = await fetch(`/api/whatsapp/queue/history?${params}`);
       const json = await res.json();
       if (json.success) {
-        setItems(json.data || []);
-        setTotal(json.meta?.total || 0);
+        setHistory(json.data || []);
+        setTotalItems(json.meta?.total || 0);
       }
-    } catch {
-      console.error('Failed to load history');
+    } catch (error) {
+      console.error('Failed to load history data', error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  }, [page, statusFilter, contactTypeFilter, campaignFilter, search]);
-
-  const loadStats = useCallback(async () => {
-    try {
-      const res = await fetch('/api/whatsapp/history/stats');
-      const json = await res.json();
-      if (json.success) setStats(json.data);
-    } catch {
-      console.error('Failed to load stats');
-    }
-  }, []);
-
-  useEffect(() => { loadHistory(); }, [loadHistory]);
-  useEffect(() => { loadStats(); }, [loadStats]);
-
-  const getSessionInfo = (item: HistoryItem) => {
-    if (typeof item.whatsappSessionId === 'object' && item.whatsappSessionId) {
-      return item.whatsappSessionId;
-    }
-    return { _id: String(item.whatsappSessionId), phone: '—', name: '—' };
   };
 
+  const loadSessions = async () => {
+    try {
+      const res = await fetch(`/api/whatsapp/queue/stats`);
+      const json = await res.json();
+      if (json.success && json.data?.sessions) {
+        setSessions(json.data.sessions);
+      }
+    } catch (error) {
+      console.error('Failed to load sessions', error);
+    }
+  };
+
+  useEffect(() => {
+    loadSessions();
+  }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    loadData();
+  }, [page, search, statusFilter, sessionFilter, typeFilter, campaignIdFilter]);
+
   const columns: GridColDef[] = [
+    { 
+      field: 'historyId', 
+      headerName: 'ID', 
+      width: 100,
+      renderCell: (params) => (
+        <Typography variant="body2" color="text.secondary">
+          {params.value ? String(params.value).slice(0, 8) : '-'}
+        </Typography>
+      )
+    },
+    { field: 'contactName', headerName: 'Contact Name', flex: 1, minWidth: 150 },
+    { field: 'phone', headerName: 'Phone', width: 140 },
+    {
+      field: 'contactType',
+      headerName: 'Type',
+      width: 100,
+      renderCell: (params) => (
+        <Chip 
+          label={params.value} 
+          size="small" 
+          color={params.value === 'BUSINESS' ? 'primary' : 'default'} 
+          variant="outlined" 
+        />
+      )
+    },
+    { 
+      field: 'message', 
+      headerName: 'Message', 
+      flex: 1, 
+      minWidth: 200,
+      renderCell: (params) => (
+        <Typography variant="body2" noWrap sx={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+          {params.value}
+        </Typography>
+      )
+    },
+    { field: 'templateName', headerName: 'Template', width: 130 },
+    {
+      field: 'sessionPhoneNumber',
+      headerName: 'Session',
+      width: 140,
+      valueGetter: (_value: unknown, row: Record<string, unknown>) => row.sessionPhoneNumber || '-'
+    },
+    { field: 'campaignId', headerName: 'Campaign', width: 120 },
     {
       field: 'status',
       headerName: 'Status',
       width: 120,
-      renderCell: (params) => (
-        <Chip
-          icon={statusIcons[params.value as string] as React.ReactElement}
-          label={params.value as string}
-          size="small"
-          color={statusColors[params.value as string] || 'default'}
-        />
-      ),
-    },
-    {
-      field: 'whatsappSession',
-      headerName: 'WhatsApp',
-      width: 140,
       renderCell: (params) => {
-        const session = getSessionInfo(params.row as HistoryItem);
-        return <Typography variant="body2" noWrap>{session.phone || session.name}</Typography>;
-      },
+        let color: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning' = 'default';
+        if (params.value === 'SUCCESS') color = 'success';
+        if (params.value === 'FAILED') color = 'error';
+        if (params.value === 'CANCELLED') color = 'default';
+        
+        return <Chip label={params.value} size="small" color={color} />;
+      }
     },
     {
-      field: 'contactType',
-      headerName: 'Type',
-      width: 90,
-      renderCell: (params) => (
-        <Chip
-          label={params.value as string}
-          size="small"
-          variant="outlined"
-          color={params.value === 'CLIENT' ? 'primary' : 'secondary'}
-        />
-      ),
-    },
-    { field: 'phone', headerName: 'Phone', width: 140 },
-    {
-      field: 'message',
-      headerName: 'Message',
-      flex: 1,
-      minWidth: 200,
-      renderCell: (params) => {
-        const row = params.row as HistoryItem;
-        const display = row.templateName ? `📝 ${row.templateName}` : (row.message || '—');
-        return (
-          <Tooltip title={row.message || ''}>
-            <Typography variant="body2" noWrap>{display}</Typography>
-          </Tooltip>
-        );
-      },
+      field: 'scheduledAt',
+      headerName: 'Scheduled At',
+      width: 160,
+      valueGetter: (_value: unknown, row: Record<string, unknown>) => {
+        return row.scheduledAt ? new Date(row.scheduledAt as string).toLocaleString() : '-';
+      }
     },
     {
       field: 'sentAt',
       headerName: 'Sent At',
-      width: 170,
+      width: 160,
+      valueGetter: (_value: unknown, row: Record<string, unknown>) => {
+        return row.sentAt ? new Date(row.sentAt as string).toLocaleString() : '-';
+      }
+    },
+    { field: 'attempts', headerName: 'Attempts', width: 80 },
+    { 
+      field: 'error', 
+      headerName: 'Error', 
+      width: 150,
       renderCell: (params) => (
-        <Typography variant="body2">{formatDate(params.value as string | null)}</Typography>
-      ),
+        <Typography variant="body2" color="error.main" noWrap sx={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+          {params.value || '-'}
+        </Typography>
+      )
     },
-    {
-      field: 'attempts',
-      headerName: 'Tries',
-      width: 60,
-      align: 'center',
-    },
-    {
-      field: 'campaignName',
-      headerName: 'Campaign',
-      width: 140,
+    { 
+      field: 'providerMessageId', 
+      headerName: 'Provider Msg ID', 
+      width: 150,
       renderCell: (params) => (
-        <Typography variant="body2" noWrap>{(params.value as string) || '—'}</Typography>
-      ),
-    },
-    {
-      field: 'error',
-      headerName: 'Error',
-      width: 200,
-      renderCell: (params) => {
-        const err = params.value as string | null;
-        if (!err) return '—';
-        return (
-          <Tooltip title={err}>
-            <Typography variant="body2" color="error" noWrap>{err}</Typography>
-          </Tooltip>
-        );
-      },
-    },
-    {
-      field: 'createdAt',
-      headerName: 'Created',
-      width: 170,
-      renderCell: (params) => (
-        <Typography variant="body2">{formatDate(params.value as string)}</Typography>
-      ),
-    },
+        <Typography variant="body2" color="text.secondary" noWrap sx={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+          {params.value || '-'}
+        </Typography>
+      )
+    }
   ];
 
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
       <Stack direction="row" alignItems="center" spacing={1.5} mb={3}>
-        <History size={28} />
-        <Typography variant="h5" fontWeight={700}>Message History</Typography>
-        <Box flex={1} />
-        <Button
-          size="small"
-          variant="outlined"
-          startIcon={<RefreshCw size={16} />}
-          onClick={() => { loadHistory(); loadStats(); }}
-        >
-          Refresh
-        </Button>
-        <Button
-          size="small"
-          variant="text"
-          onClick={() => setShowStats(!showStats)}
-          endIcon={showStats ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-        >
-          {showStats ? 'Hide Stats' : 'Show Stats'}
-        </Button>
+        <Clock size={28} />
+        <Typography variant="h5" fontWeight={700}>WhatsApp History</Typography>
       </Stack>
-
-      {/* Stats */}
-      {showStats && stats && (
-        <Stack direction="row" spacing={2} mb={3} flexWrap="wrap" useFlexGap>
-          <Card variant="outlined" sx={{ minWidth: 140 }}>
-            <CardContent sx={{ py: 1.5, px: 2, '&:last-child': { pb: 1.5 } }}>
-              <Typography variant="caption" color="text.secondary">Total Success</Typography>
-              <Typography variant="h6" fontWeight={700} color="success.main">{stats.totalSuccess}</Typography>
-            </CardContent>
-          </Card>
-          <Card variant="outlined" sx={{ minWidth: 140 }}>
-            <CardContent sx={{ py: 1.5, px: 2, '&:last-child': { pb: 1.5 } }}>
-              <Typography variant="caption" color="text.secondary">Total Failed</Typography>
-              <Typography variant="h6" fontWeight={700} color="error.main">{stats.totalFailed}</Typography>
-            </CardContent>
-          </Card>
-          <Card variant="outlined" sx={{ minWidth: 140 }}>
-            <CardContent sx={{ py: 1.5, px: 2, '&:last-child': { pb: 1.5 } }}>
-              <Typography variant="caption" color="text.secondary">Total Cancelled</Typography>
-              <Typography variant="h6" fontWeight={700} color="warning.main">{stats.totalCancelled}</Typography>
-            </CardContent>
-          </Card>
-          <Card variant="outlined" sx={{ minWidth: 140 }}>
-            <CardContent sx={{ py: 1.5, px: 2, '&:last-child': { pb: 1.5 } }}>
-              <Typography variant="caption" color="text.secondary">Sent Today</Typography>
-              <Typography variant="h6" fontWeight={700} color="info.main">{stats.sentToday}</Typography>
-            </CardContent>
-          </Card>
-          <Card variant="outlined" sx={{ minWidth: 140 }}>
-            <CardContent sx={{ py: 1.5, px: 2, '&:last-child': { pb: 1.5 } }}>
-              <Typography variant="caption" color="text.secondary">Failed Today</Typography>
-              <Typography variant="h6" fontWeight={700} color="error.main">{stats.failedToday}</Typography>
-            </CardContent>
-          </Card>
-        </Stack>
-      )}
 
       {/* Filters */}
       <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
         <TextField
           size="small"
-          placeholder="Search phone, message..."
+          placeholder="Search..."
           value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-          sx={{ minWidth: 220 }}
-          InputProps={{ startAdornment: <Search size={16} style={{ marginRight: 8, opacity: 0.5 }} /> }}
+          onChange={(e) => setSearch(e.target.value)}
+          sx={{ minWidth: 200 }}
         />
-        <FormControl size="small" sx={{ minWidth: 130 }}>
+        
+        <FormControl size="small" sx={{ minWidth: 150 }}>
+          <InputLabel>Session</InputLabel>
+          <Select
+            label="Session"
+            value={sessionFilter}
+            onChange={(e) => setSessionFilter(e.target.value)}
+          >
+            <MenuItem value="ALL">All Sessions</MenuItem>
+            {sessions.map(s => (
+              <MenuItem key={s.sessionId} value={s.sessionId}>{s.phoneNumber}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <FormControl size="small" sx={{ minWidth: 150 }}>
           <InputLabel>Status</InputLabel>
           <Select
             label="Status"
             value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
+            onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <MenuItem value="all">All</MenuItem>
+            <MenuItem value="ALL">All Statuses</MenuItem>
             <MenuItem value="SUCCESS">Success</MenuItem>
             <MenuItem value="FAILED">Failed</MenuItem>
             <MenuItem value="CANCELLED">Cancelled</MenuItem>
           </Select>
         </FormControl>
-        <FormControl size="small" sx={{ minWidth: 130 }}>
+
+        <FormControl size="small" sx={{ minWidth: 150 }}>
           <InputLabel>Type</InputLabel>
           <Select
             label="Type"
-            value={contactTypeFilter}
-            onChange={(e) => { setContactTypeFilter(e.target.value); setPage(0); }}
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
           >
-            <MenuItem value="all">All</MenuItem>
+            <MenuItem value="ALL">All Types</MenuItem>
             <MenuItem value="CLIENT">Client</MenuItem>
             <MenuItem value="BUSINESS">Business</MenuItem>
           </Select>
         </FormControl>
+
         <TextField
           size="small"
           placeholder="Campaign ID"
-          value={campaignFilter}
-          onChange={(e) => { setCampaignFilter(e.target.value); setPage(0); }}
-          sx={{ minWidth: 140 }}
-          InputProps={{ startAdornment: <Filter size={14} style={{ marginRight: 6, opacity: 0.5 }} /> }}
+          value={campaignIdFilter}
+          onChange={(e) => setCampaignIdFilter(e.target.value)}
+          sx={{ minWidth: 150 }}
         />
       </Stack>
 
-      {/* Data Grid */}
-      <Box sx={{ height: 520 }}>
+      <Box sx={{ height: 600 }}>
         <DataGrid
-          rows={items}
+          rows={history}
           columns={columns}
           loading={loading}
-          getRowId={(row) => row._id}
-          rowCount={total}
+          getRowId={(row) => row.historyId}
+          rowCount={totalItems}
           paginationMode="server"
-          pageSizeOptions={[25]}
-          paginationModel={{ page, pageSize: 25 }}
+          pageSizeOptions={[20]}
+          paginationModel={{ page, pageSize: 20 }}
           onPaginationModelChange={(m) => setPage(m.page)}
-          getRowHeight={() => 48}
+          getRowHeight={() => 52}
           disableRowSelectionOnClick
           sx={{
             border: 'none',
             '& .MuiDataGrid-cell:focus': { outline: 'none' },
+            '& .MuiDataGrid-row.selected': { bgcolor: 'success.lighter' },
           }}
         />
       </Box>

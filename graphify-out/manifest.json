@@ -205,8 +205,8 @@
     "semantic_hash": ""
   },
   "app/(dashboard)/settings/components/AppearanceSection.tsx": {
-    "mtime": 1783958165.7506418,
-    "ast_hash": "d76818dc24b557a7f14c08bdd20ed78c",
+    "mtime": 1788874615.4399786,
+    "ast_hash": "bd0b85f1fc42c3f6a46b9fd2207b2148",
     "semantic_hash": ""
   },
   "app/(dashboard)/settings/components/NotificationsSection.tsx": {
@@ -310,8 +310,8 @@
     "semantic_hash": ""
   },
   "app/(dashboard)/whatsapp/businesses/page.tsx": {
-    "mtime": 1783958165.7533517,
-    "ast_hash": "e94aa16c66edeb5ea7d82da21da90423",
+    "mtime": 1788528512.9037027,
+    "ast_hash": "3dda5f79afc96f86bb898a33257e1c3c",
     "semantic_hash": ""
   },
   "app/(dashboard)/whatsapp/campaigns/new/page.tsx": {
@@ -335,8 +335,8 @@
     "semantic_hash": ""
   },
   "app/(dashboard)/whatsapp/clients/page.tsx": {
-    "mtime": 1783958165.7537563,
-    "ast_hash": "c529edbac2cbec110e239e7fb560bbfc",
+    "mtime": 1788528499.8692372,
+    "ast_hash": "10ab03dc1931c757803c88cefc5c45b3",
     "semantic_hash": ""
   },
   "app/(dashboard)/whatsapp/contacts/page.tsx": {
@@ -585,13 +585,13 @@
     "semantic_hash": ""
   },
   "app/api/export/route.ts": {
-    "mtime": 1783958165.7606843,
-    "ast_hash": "4e3caa7aa0cbcb13086ebbe3454cbd54",
+    "mtime": 1788874599.746876,
+    "ast_hash": "9dfbce0f6bf5546caaa5977ca5718781",
     "semantic_hash": ""
   },
   "app/api/health/route.ts": {
-    "mtime": 1783958165.7606843,
-    "ast_hash": "1e9b6e7612a2aee86822dd7be1699f1f",
+    "mtime": 1788874599.7458758,
+    "ast_hash": "a887f70d07dc36e7c0df400377962f1b",
     "semantic_hash": ""
   },
   "app/api/import/route.ts": {
@@ -600,8 +600,8 @@
     "semantic_hash": ""
   },
   "app/api/import/template/route.ts": {
-    "mtime": 1783958165.7611425,
-    "ast_hash": "f07581101224d33654a6ce9a5763caec",
+    "mtime": 1788874605.3269124,
+    "ast_hash": "9fd8ad141f94fe664f9fe390abe1f95c",
     "semantic_hash": ""
   },
   "app/api/notifications/[id]/route.ts": {
@@ -1955,8 +1955,8 @@
     "semantic_hash": ""
   },
   "components/layout/Sidebar.tsx": {
-    "mtime": 1786459684.1347136,
-    "ast_hash": "f84fd8219772541f1c9cfa9d51bcf3d3",
+    "mtime": 1788528475.7790236,
+    "ast_hash": "aad676d9fcbac0ae540ad3ee6940085e",
     "semantic_hash": ""
   },
   "components/modals/ConfirmDeleteModal/ConfirmDeleteModal.tsx": {
@@ -2220,8 +2220,8 @@
     "semantic_hash": ""
   },
   "components/whatsapp/organisms/SendTemplateModal.tsx": {
-    "mtime": 1783969892.0579875,
-    "ast_hash": "68bb2c1ddbafc86b086097895fe3d350",
+    "mtime": 1788528462.6659074,
+    "ast_hash": "df26935e6e0c397f846a43bac27802e0",
     "semantic_hash": ""
   },
   "components/whatsapp/organisms/TemplateEditor.tsx": {
@@ -2245,8 +2245,8 @@
     "semantic_hash": ""
   },
   "hooks/useAgentSession.ts": {
-    "mtime": 1783969892.1739876,
-    "ast_hash": "1be638c23bbe27d58e68aaf856e18955",
+    "mtime": 1788528523.422446,
+    "ast_hash": "e271091c654ed9d24da485d684857931",
     "semantic_hash": ""
   },
   "hooks/useAnalytics.ts": {
@@ -2835,8 +2835,8 @@
     "semantic_hash": ""
   },
   "middleware.ts": {
-    "mtime": 1786471033.1876507,
-    "ast_hash": "e302a5c4a359a3a842c83330a211008e",
+    "mtime": 1788528485.8871133,
+    "ast_hash": "4c20a123a7af02a74b45c6a2b49968a8",
     "semantic_hash": ""
   },
   "models/AgentWhatsAppSession.ts": {
@@ -3010,8 +3010,8 @@
     "semantic_hash": ""
   },
   "models/index.ts": {
-    "mtime": 1788314401.5866418,
-    "ast_hash": "3c6a3ea73ad8b51b150a150204cedf4a",
+    "mtime": 1788528234.1866863,
+    "ast_hash": "d022e63d2528cdb002a3e6d6b0d9d4e2",
     "semantic_hash": ""
   },
   "next.config.mjs": {
@@ -3020,8 +3020,8 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1783958165.816352,
-    "ast_hash": "6b213b0cf42865d2c09b11ac3fa3944d",
+    "mtime": 1788874646.4281816,
+    "ast_hash": "ebcb4563ef59db274f3538e58f77e0e4",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -3030,23 +3030,23 @@
     "semantic_hash": ""
   },
   "public/locales/ar/global.json": {
-    "mtime": 1786459735.456114,
-    "ast_hash": "511effbc0c3abc390647ee207a2c4f37",
+    "mtime": 1788874511.0932658,
+    "ast_hash": "95123ba34c5ba3c9b466552c87e5a3d0",
     "semantic_hash": ""
   },
   "public/locales/en/global.json": {
-    "mtime": 1786459708.5949044,
-    "ast_hash": "4df06ad72b79f6ab972f2a3a51e19e61",
+    "mtime": 1788874511.0942657,
+    "ast_hash": "90b50b6b8e64d5f276daaea72f3e94c2",
     "semantic_hash": ""
   },
   "public/locales/fr/global.json": {
-    "mtime": 1786459735.2161121,
-    "ast_hash": "75e85f7dd7d8fdc3a461bbdeb461ba07",
+    "mtime": 1788874511.0952659,
+    "ast_hash": "6c041562554711827cee373378bdb176",
     "semantic_hash": ""
   },
   "public/sw.js": {
-    "mtime": 1783958165.822352,
-    "ast_hash": "fb78bf537d7151ece58baabb0496b1c7",
+    "mtime": 1788874694.4005477,
+    "ast_hash": "01641c056aeb7c096eb2bb95231b98d5",
     "semantic_hash": ""
   },
   "scripts/migrate-phone-to-array.ts": {
@@ -3125,8 +3125,8 @@
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1788354682.8943813,
-    "ast_hash": "e6754a7ff653e109928dc6e595ed094f",
+    "mtime": 1788874529.786418,
+    "ast_hash": "55e581d8f39a97acc2880edb6af35838",
     "semantic_hash": ""
   },
   "vitest.config.ts": {
@@ -3165,8 +3165,8 @@
     "semantic_hash": ""
   },
   "public/logo.svg": {
-    "mtime": 1783958165.821352,
-    "ast_hash": "e48cf6b8d18effe1462c5214dca741fe",
+    "mtime": 1788874515.6903043,
+    "ast_hash": "ee87268418fa90fc303e08f60fcfacc6",
     "semantic_hash": ""
   },
   ".specify/scripts/powershell/check-prerequisites.ps1": {
@@ -3360,8 +3360,8 @@
     "semantic_hash": ""
   },
   ".github/agents/copilot-instructions.md": {
-    "mtime": 1784756583.2040844,
-    "ast_hash": "152a1d27a94f17ee69db64fc2257cdf9",
+    "mtime": 1787056938.6818912,
+    "ast_hash": "f57071bf747b1a84a9893201abd936a7",
     "semantic_hash": ""
   },
   ".github/agents/expert-nextjs-developer.agent.md": {
@@ -4357,6 +4357,106 @@
   "models/WhatsAppWebhookEvent.ts": {
     "mtime": 1788348717.264576,
     "ast_hash": "4a58a3fa8a98d3a7cbaae8fa39ee6a7e",
+    "semantic_hash": ""
+  },
+  "app/(dashboard)/whatsapp/history/page.tsx": {
+    "mtime": 1788528473.9560075,
+    "ast_hash": "816edc196518ae96f4056d6d5a66bebe",
+    "semantic_hash": ""
+  },
+  "app/(dashboard)/whatsapp/queue/page.tsx": {
+    "mtime": 1788874772.703169,
+    "ast_hash": "080b120bcdc9811a3c3ec32c53b0a801",
+    "semantic_hash": ""
+  },
+  "app/api/internal/whatsapp/queue/claim/route.ts": {
+    "mtime": 1788874789.607303,
+    "ast_hash": "c86ebdccea65643e6a289b572c924616",
+    "semantic_hash": ""
+  },
+  "app/api/internal/whatsapp/queue/fail/route.ts": {
+    "mtime": 1788874800.1663857,
+    "ast_hash": "7cbe0df04cf831149e9bcdbf6978fa82",
+    "semantic_hash": ""
+  },
+  "app/api/internal/whatsapp/queue/recover/route.ts": {
+    "mtime": 1788874801.9964,
+    "ast_hash": "27a1ac71afd6aea6ffc1891619eaa0db",
+    "semantic_hash": ""
+  },
+  "app/api/internal/whatsapp/queue/send/route.ts": {
+    "mtime": 1788874803.8424146,
+    "ast_hash": "990c6c8ba5be05b1561d975bb88870ae",
+    "semantic_hash": ""
+  },
+  "app/api/internal/whatsapp/queue/sessions/route.ts": {
+    "mtime": 1788528470.2099743,
+    "ast_hash": "dc6e23a2708d66fbca1156fceb5c0a20",
+    "semantic_hash": ""
+  },
+  "app/api/internal/whatsapp/queue/stats/route.ts": {
+    "mtime": 1788528477.2230365,
+    "ast_hash": "eb75ffc80383785fbeab3c702087aa2c",
+    "semantic_hash": ""
+  },
+  "app/api/whatsapp/queue/[queueId]/route.ts": {
+    "mtime": 1788528462.3469045,
+    "ast_hash": "48d666307ea1a77db15386f00ed79639",
+    "semantic_hash": ""
+  },
+  "app/api/whatsapp/queue/cancel-campaign/route.ts": {
+    "mtime": 1788874805.4674273,
+    "ast_hash": "5fa53d867ec6d255d5ef1b8cf2690fbf",
+    "semantic_hash": ""
+  },
+  "app/api/whatsapp/queue/history/route.ts": {
+    "mtime": 1788528467.3659492,
+    "ast_hash": "524b3c68abe07779eb6745a4f1080361",
+    "semantic_hash": ""
+  },
+  "app/api/whatsapp/queue/route.ts": {
+    "mtime": 1788874807.3264418,
+    "ast_hash": "1973cdee872bbe56cb65bcf353311f9e",
+    "semantic_hash": ""
+  },
+  "app/api/whatsapp/queue/stats/route.ts": {
+    "mtime": 1788528458.988875,
+    "ast_hash": "766253087a256ee4e62012006e12d77b",
+    "semantic_hash": ""
+  },
+  "lib/services/queue.service.ts": {
+    "mtime": 1788874761.3830793,
+    "ast_hash": "5fb7175c2f862dc761c86082754115a3",
+    "semantic_hash": ""
+  },
+  "lib/utils/engine-auth.ts": {
+    "mtime": 1788528244.6637232,
+    "ast_hash": "8bcbba1a472bc9767f96837f321dad53",
+    "semantic_hash": ""
+  },
+  "models/WhatsAppMessageHistory.ts": {
+    "mtime": 1788874624.530038,
+    "ast_hash": "f1521ae5a0e1a83c4f0fd38f5f375913",
+    "semantic_hash": ""
+  },
+  "models/WhatsAppQueueMessage.ts": {
+    "mtime": 1788874618.226997,
+    "ast_hash": "5feed94068cc3a6e49fad254863c44b0",
+    "semantic_hash": ""
+  },
+  "env555.txt": {
+    "mtime": 1788874042.8934479,
+    "ast_hash": "9f33e2cb047da83fe93e2d8f68f8a8e3",
+    "semantic_hash": ""
+  },
+  "oki.txt": {
+    "mtime": 1788874698.2335782,
+    "ast_hash": "72cfd272ace172fa35026445fbef9b03",
+    "semantic_hash": ""
+  },
+  "__tests__/unit/lib/services/queue.service.test.ts": {
+    "mtime": 1788875879.4734817,
+    "ast_hash": "0926f8aa1e97d0cb354a6679739494a6",
     "semantic_hash": ""
   }
 }

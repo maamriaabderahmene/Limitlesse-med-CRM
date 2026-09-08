@@ -537,18 +537,13 @@
   "535": "zod",
   "536": "zustand",
   "537": "Stop a Session",
-  "538": "Force-Kill a Session",
-  "539": "Get Session Groups",
-  "540": "Get Active Chats",
-  "541": "Session Statistics Overview",
+  "538": "Change Group Subject",
+  "539": "WhatsAppLabel.ts",
+  "540": "WhatsAppTemplate.ts",
+  "541": "ag-grid-community",
   "544": "ImportBatch.ts",
-  "545": "Error Handling",
   "547": "Note.ts",
-  "548": "SocialPostComment.ts",
   "549": "WhatsAppDeliveryFailure.ts",
   "550": "WhatsAppInstalledPlugin.ts",
-  "551": "WhatsAppProduct.ts",
-  "552": "WhatsAppTemplate.ts",
-  "553": "tmp_patch.py",
-  "554": "WhatsAppChat.ts"
+  "551": "WhatsAppProduct.ts"
 }

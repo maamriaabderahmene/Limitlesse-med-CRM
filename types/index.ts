@@ -1,5 +1,5 @@
 // ============================================================
-// LimitlesseMed CRM — Shared TypeScript Types & Interfaces
+// BizTrack CRM — Shared TypeScript Types & Interfaces
 // ============================================================
 
 export enum Role {
@@ -48,25 +48,6 @@ export enum WhatsAppMessageStatus {
   DELIVERED = 'delivered',
   READ = 'read',
   FAILED = 'failed',
-}
-
-export enum QueueMessageStatus {
-  PENDING = 'PENDING',
-  PROCESSING = 'PROCESSING',
-  SENT = 'SENT',
-  FAILED = 'FAILED',
-  CANCELLED = 'CANCELLED',
-}
-
-export enum HistoryMessageStatus {
-  SUCCESS = 'SUCCESS',
-  FAILED = 'FAILED',
-  CANCELLED = 'CANCELLED',
-}
-
-export enum ContactType {
-  CLIENT = 'CLIENT',
-  BUSINESS = 'BUSINESS',
 }
 
 export interface IAgentWhatsAppSession {

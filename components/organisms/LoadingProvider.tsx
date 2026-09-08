@@ -229,7 +229,7 @@ function LoadingOverlay({ progress, loadingText }: { progress: number; loadingTe
         {/* Brand */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold mb-2 flex items-center gap-3 justify-center">
-            <span className="text-gradient-accent">LimitlesseMed</span>
+            <span className="text-gradient-accent">BizTrack</span>
             <span className="text-ink-muted font-normal">CRM</span>
           </h1>
           <p className="text-ink-faint text-sm h-5 overflow-hidden">

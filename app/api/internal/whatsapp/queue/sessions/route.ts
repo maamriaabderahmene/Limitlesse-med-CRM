@@ -1,19 +1,19 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
+import { requireEngineAuth } from '@/lib/utils/engine-auth';
+import { successResponse, errorResponse } from '@/lib/utils/apiResponse';
 import connectDB from '@/lib/db';
-import WhatsAppSession from '@/models/WhatsAppSession';
+import AgentWhatsAppSession from '@/models/AgentWhatsAppSession';
 
 export async function GET(req: NextRequest) {
-  const secret = req.headers.get('x-engine-secret');
-  if (secret !== process.env.CRON_ENGINE_SECRET) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const { error, valid } = await requireEngineAuth(req);
+  if (error || !valid) return error || errorResponse('UNAUTHORIZED', 'Unauthorized', 401);
 
   try {
     await connectDB();
-    const sessions = await WhatsAppSession.find({}, '_id openwaId name status phone').lean();
-    return NextResponse.json(sessions);
+    const sessions = await AgentWhatsAppSession.find({ status: { $in: ['connected', 'starting'] } }).lean();
+    return successResponse(sessions);
   } catch (err) {
-    console.error('[internal/whatsapp/queue/sessions] Error:', err);
-    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
+    const message = err instanceof Error ? err.message : 'Fetch failed';
+    return errorResponse('SESSIONS_FETCH_FAILED', message, 500);
   }
 }

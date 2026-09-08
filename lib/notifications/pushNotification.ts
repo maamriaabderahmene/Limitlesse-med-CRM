@@ -12,7 +12,7 @@ function ensureVapidConfig(): boolean {
 
   const publicKey = process.env.VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
-  const email = process.env.VAPID_EMAIL || "admin@limitlessemed.com";
+  const email = process.env.VAPID_EMAIL || "admin@mmpharma.dz";
 
   if (!publicKey || !privateKey) {
     console.error(

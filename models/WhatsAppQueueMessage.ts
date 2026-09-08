@@ -1,49 +1,83 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
+import crypto from 'crypto';
+
+// ============================================================
+// WhatsApp Queue Message — Active queue for pending messages
+// ============================================================
+
+export type QueueContactType = 'CLIENT' | 'BUSINESS';
+export type QueueMessageStatus = 'PENDING' | 'PROCESSING' | 'SENT' | 'FAILED' | 'CANCELLED';
+export type QueueMessageType = 'text' | 'template' | 'image' | 'video' | 'audio' | 'document';
 
 export interface IWhatsAppQueueMessageDocument extends Document {
   queueId: string;
   campaignId: string;
-  campaignName: string;
   userId: mongoose.Types.ObjectId;
-  createdBy: mongoose.Types.ObjectId;
+  createdBy: string;
   whatsappSessionId: mongoose.Types.ObjectId;
-  contactId: string;
-  contactType: 'CLIENT' | 'BUSINESS';
+  contactId: mongoose.Types.ObjectId;
+  contactType: QueueContactType;
+  contactName: string;
   phone: string;
   message: string;
+  messageType: QueueMessageType;
   templateId: string | null;
   templateName: string | null;
-  status: 'PENDING' | 'PROCESSING' | 'SENT' | 'FAILED' | 'CANCELLED';
+  templateVars: Record<string, string> | null;
+  mediaUrl: string | null;
+  mediaCaption: string | null;
+  mediaFilename: string | null;
+  status: QueueMessageStatus;
   scheduledAt: Date;
   processingStartedAt: Date | null;
   processingLeaseUntil: Date | null;
   sentAt: Date | null;
   attempts: number;
+  maxAttempts: number;
   lastAttemptAt: Date | null;
   lastError: string | null;
   engineId: string | null;
+  providerMessageId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const WhatsAppQueueMessageSchema = new Schema<IWhatsAppQueueMessageDocument>(
   {
-    queueId: { type: String, required: true, unique: true },
+    queueId: {
+      type: String,
+      required: true,
+      unique: true,
+      default: () => crypto.randomUUID(),
+    },
     campaignId: { type: String, required: true },
-    campaignName: { type: String, default: '' },
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    whatsappSessionId: { type: Schema.Types.ObjectId, ref: 'WhatsAppSession', required: true },
-    contactId: { type: String, required: true },
+    createdBy: { type: String, required: true },
+    whatsappSessionId: {
+      type: Schema.Types.ObjectId,
+      ref: 'AgentWhatsAppSession',
+      required: true,
+    },
+    contactId: { type: Schema.Types.ObjectId, required: true },
     contactType: {
       type: String,
       enum: ['CLIENT', 'BUSINESS'],
       required: true,
     },
+    contactName: { type: String, required: true },
     phone: { type: String, required: true },
     message: { type: String, required: true },
+    messageType: {
+      type: String,
+      enum: ['text', 'template', 'image', 'video', 'audio', 'document'],
+      default: 'text',
+    },
     templateId: { type: String, default: null },
     templateName: { type: String, default: null },
+    templateVars: { type: Schema.Types.Mixed, default: null },
+    mediaUrl: { type: String, default: null },
+    mediaCaption: { type: String, default: null },
+    mediaFilename: { type: String, default: null },
     status: {
       type: String,
       enum: ['PENDING', 'PROCESSING', 'SENT', 'FAILED', 'CANCELLED'],
@@ -54,27 +88,38 @@ const WhatsAppQueueMessageSchema = new Schema<IWhatsAppQueueMessageDocument>(
     processingLeaseUntil: { type: Date, default: null },
     sentAt: { type: Date, default: null },
     attempts: { type: Number, default: 0 },
+    maxAttempts: { type: Number, default: 3 },
     lastAttemptAt: { type: Date, default: null },
     lastError: { type: String, default: null },
     engineId: { type: String, default: null },
+    providerMessageId: { type: String, default: null },
   },
   { timestamps: true }
 );
 
-// Primary index for engine polling: find PENDING messages due for a specific session
-WhatsAppQueueMessageSchema.index({ whatsappSessionId: 1, status: 1, scheduledAt: 1 });
-// Unique queue ID
-WhatsAppQueueMessageSchema.index({ queueId: 1 }, { unique: true });
-// Campaign lookup
-WhatsAppQueueMessageSchema.index({ campaignId: 1 });
-// User's queue items
-WhatsAppQueueMessageSchema.index({ userId: 1 });
+// Primary query index for engine polling — claim due messages per session
+WhatsAppQueueMessageSchema.index(
+  { whatsappSessionId: 1, status: 1, scheduledAt: 1 },
+  { name: 'idx_session_status_scheduled' }
+);
+
+// Campaign-level operations (cancel campaign, list by campaign)
+WhatsAppQueueMessageSchema.index({ campaignId: 1 }, { name: 'idx_campaignId' });
+
+// User-scoped queries
+WhatsAppQueueMessageSchema.index({ userId: 1 }, { name: 'idx_userId' });
+
 // Contact lookup
-WhatsAppQueueMessageSchema.index({ contactId: 1 });
-// Phone lookup
-WhatsAppQueueMessageSchema.index({ phone: 1 });
-// Recovery: find stuck PROCESSING messages
-WhatsAppQueueMessageSchema.index({ status: 1, processingLeaseUntil: 1 });
+WhatsAppQueueMessageSchema.index({ contactId: 1 }, { name: 'idx_contactId' });
+
+// Status filter
+WhatsAppQueueMessageSchema.index({ status: 1 }, { name: 'idx_status' });
+
+// Session timeline lookup — finding latest scheduled message for a session
+WhatsAppQueueMessageSchema.index(
+  { whatsappSessionId: 1, scheduledAt: -1 },
+  { name: 'idx_session_schedule_desc' }
+);
 
 const WhatsAppQueueMessage: Model<IWhatsAppQueueMessageDocument> =
   mongoose.models.WhatsAppQueueMessage ||

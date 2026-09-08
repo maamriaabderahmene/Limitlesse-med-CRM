@@ -38,6 +38,7 @@ export default function WhatsAppBusinessesPage() {
   const [loading, setLoading] = useState(false);
 
   const sessionReady: string | undefined = session.status === 'connected' && session.openwaSessionId ? session.openwaSessionId : undefined;
+  const sessionDbId: string = session.id || '';
 
   useEffect(() => {
     const loadBusinesses = async () => {
@@ -325,6 +326,7 @@ export default function WhatsAppBusinessesPage() {
       <SendTemplateModal
         open={showSendModal || !!singleRecipient}
         sessionId={sessionReady || ''}
+        whatsappSessionDbId={sessionDbId}
         contactType="BUSINESS"
         recipients={
           singleRecipient

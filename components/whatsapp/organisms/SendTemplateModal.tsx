@@ -3,10 +3,11 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography,
-  TextField, Box, Chip, Stack, CircularProgress, Tabs, Tab,
+  TextField, Box, Chip, Stack, CircularProgress, Tabs, Tab, Alert,
 } from '@mui/material';
-import { Send, FileText, Image, Film, File, Music, MessageSquare } from 'lucide-react';
+import { Clock, FileText, Image, Film, File, Music, MessageSquare, ExternalLink } from 'lucide-react';
 import { WhatsAppTemplate, TemplateType } from '@/types/whatsapp';
+import Link from 'next/link';
 
 interface Recipient {
   id: string;
@@ -17,8 +18,10 @@ interface Recipient {
 interface SendTemplateModalProps {
   open: boolean;
   sessionId: string;
+  /** The MongoDB _id of the AgentWhatsAppSession to queue messages for */
+  whatsappSessionDbId: string;
   recipients: Recipient[];
-  contactType?: 'CLIENT' | 'BUSINESS';
+  contactType: 'CLIENT' | 'BUSINESS';
   onClose: () => void;
   onSent: () => void;
 }
@@ -41,7 +44,15 @@ function extractVars(body: string): string[] {
   return Array.from(new Set(matches.map((m) => m.slice(2, -2))));
 }
 
-export function SendTemplateModal({ open, sessionId: _sessionId, recipients, contactType = 'CLIENT', onClose, onSent }: SendTemplateModalProps) {
+export function SendTemplateModal({
+  open,
+  sessionId: _sessionId,
+  whatsappSessionDbId,
+  recipients,
+  contactType,
+  onClose,
+  onSent,
+}: SendTemplateModalProps) {
   const [mode, setMode] = useState<SendMode>('text');
   const [templates, setTemplates] = useState<WhatsAppTemplate[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<WhatsAppTemplate | null>(null);
@@ -55,8 +66,19 @@ export function SendTemplateModal({ open, sessionId: _sessionId, recipients, con
   const [caption, setCaption] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Queue result state
+  const [queueResult, setQueueResult] = useState<{
+    success: boolean;
+    count?: number;
+    campaignId?: string;
+    error?: string;
+  } | null>(null);
+
   useEffect(() => {
-    if (open) loadTemplates();
+    if (open) {
+      loadTemplates();
+      setQueueResult(null);
+    }
   }, [open]);
 
   const loadTemplates = async () => {
@@ -86,108 +108,169 @@ export function SendTemplateModal({ open, sessionId: _sessionId, recipients, con
     }
   };
 
-  const handleSend = async () => {
+  const handleAddToQueue = async () => {
     setSending(true);
+    setQueueResult(null);
+
     try {
+      let message = '';
+      let messageType: string = 'text';
+      let templateId: string | undefined;
+      let templateName: string | undefined;
+      let templateVars: Record<string, string> | undefined;
+      let mediaUrl: string | undefined;
+      let mediaCaption: string | undefined;
+      let mediaFilename: string | undefined;
+
       if (mode === 'text') {
         if (!textMessage.trim()) return;
-        // Queue text messages through the queue system
-        const res = await fetch('/api/whatsapp/queue', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            whatsappSessionId: _sessionId,
-            contacts: recipients.map((r) => ({ id: r.id, name: r.name, phone: r.phone })),
-            message: textMessage.trim(),
-            contactType,
-            campaignName: `Text - ${new Date().toLocaleDateString()}`,
-          }),
-        });
-        const json = await res.json();
-        if (!json.success) throw new Error(json.error || 'Failed to queue messages');
+        message = textMessage.trim();
+        messageType = 'text';
       } else if (mode === 'template') {
         if (!selectedTemplate) return;
-        // For templates, interpolate variables per recipient and queue
-        const contacts = recipients.map((r) => {
-          const vars = { ...variables };
-          Object.keys(vars).forEach((k) => {
-            if ((k === 'name' || k === 'customer_name') && !vars[k]) {
-              vars[k] = r.name;
-            }
-          });
-          return { id: r.id, name: r.name, phone: r.phone };
-        });
-        // Use the interpolated message for all recipients (with per-recipient name substitution handled by backend or template vars)
-        const finalMessage = interpolate(selectedTemplate.body, variables);
-        const res = await fetch('/api/whatsapp/queue', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            whatsappSessionId: _sessionId,
-            contacts,
-            message: finalMessage,
-            templateId: selectedTemplate.id,
-            templateName: selectedTemplate.name,
-            contactType,
-            campaignName: `Template: ${selectedTemplate.name}`,
-          }),
-        });
-        const json = await res.json();
-        if (!json.success) throw new Error(json.error || 'Failed to queue messages');
+        message = interpolate(selectedTemplate.body, variables);
+        messageType = 'template';
+        templateId = selectedTemplate.id;
+        templateName = selectedTemplate.name;
+        templateVars = variables;
       } else if (mode === 'media') {
-        // Media mode: still direct send (media requires Cloudinary upload, not queueable as text)
         if (!mediaFile) return;
-        for (const recipient of recipients) {
-          const signRes = await fetch('/api/upload');
-          const signJson = await signRes.json();
-          if (!signJson.success) throw new Error('Failed to get upload signature');
-          const { signature: sig, timestamp: ts, folder, cloudName, apiKey } = signJson.data;
 
-          const fd = new FormData();
-          fd.append('file', mediaFile);
-          fd.append('api_key', apiKey);
-          fd.append('timestamp', ts.toString());
-          fd.append('signature', sig);
-          fd.append('folder', folder);
+        // Upload to Cloudinary first (same as existing behavior)
+        const signRes = await fetch('/api/upload');
+        const signJson = await signRes.json();
+        if (!signJson.success) throw new Error('Failed to get upload signature');
+        const { signature: sig, timestamp: ts, folder, cloudName, apiKey } = signJson.data;
 
-          const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
-            method: 'POST', body: fd,
-          });
-          const uploadData = await uploadRes.json();
-          if (!uploadData.secure_url) throw new Error('Cloudinary upload failed');
+        const fd = new FormData();
+        fd.append('file', mediaFile);
+        fd.append('api_key', apiKey);
+        fd.append('timestamp', ts.toString());
+        fd.append('signature', sig);
+        fd.append('folder', folder);
 
-          await fetch('/api/whatsapp/send', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              type: mediaType,
-              to: recipient.phone,
-              mediaUrl: uploadData.secure_url,
-              caption: caption || undefined,
-              filename: mediaFile.name,
-              fileName: mediaFile.name,
-            }),
-          });
-          await new Promise((r) => setTimeout(r, 1000));
-        }
+        const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
+          method: 'POST', body: fd,
+        });
+        const uploadData = await uploadRes.json();
+        if (!uploadData.secure_url) throw new Error('Cloudinary upload failed');
+
+        message = caption || `${mediaType} attachment`;
+        messageType = mediaType;
+        mediaUrl = uploadData.secure_url;
+        mediaCaption = caption || undefined;
+        mediaFilename = mediaFile.name;
       }
-      onSent();
-    } catch {
-      console.warn('Some messages failed to queue/send');
+
+      // Build contacts array
+      const contacts = recipients.map((r) => ({
+        contactId: r.id,
+        contactName: r.name,
+        phone: r.phone,
+      }));
+
+      // Add to queue via API
+      const res = await fetch('/api/whatsapp/queue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          whatsappSessionId: whatsappSessionDbId,
+          contactType,
+          contacts,
+          message,
+          messageType,
+          ...(templateId ? { templateId } : {}),
+          ...(templateName ? { templateName } : {}),
+          ...(templateVars ? { templateVars } : {}),
+          ...(mediaUrl ? { mediaUrl } : {}),
+          ...(mediaCaption ? { mediaCaption } : {}),
+          ...(mediaFilename ? { mediaFilename } : {}),
+        }),
+      });
+
+      const json = await res.json();
+
+      if (json.success) {
+        setQueueResult({
+          success: true,
+          count: json.data.count,
+          campaignId: json.data.campaignId,
+        });
+      } else {
+        setQueueResult({
+          success: false,
+          error: json.error?.message || 'Failed to add messages to queue',
+        });
+      }
+    } catch (err) {
+      setQueueResult({
+        success: false,
+        error: err instanceof Error ? err.message : 'Failed to add messages to queue',
+      });
     }
     setSending(false);
+  };
+
+  const handleClose = () => {
+    if (queueResult?.success) {
+      onSent();
+    }
+    setQueueResult(null);
+    onClose();
   };
 
   const filteredTemplates = typeFilter === 'all'
     ? templates
     : templates.filter((t) => t.type === typeFilter);
 
+  // Show success/error state
+  if (queueResult) {
+    return (
+      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+        <DialogTitle>{queueResult.success ? 'Messages Queued' : 'Queue Error'}</DialogTitle>
+        <DialogContent>
+          {queueResult.success ? (
+            <Stack spacing={2} pt={1}>
+              <Alert severity="success" icon={<Clock size={20} />}>
+                <Typography variant="body1" fontWeight={600}>
+                  {queueResult.count} message{queueResult.count !== 1 ? 's' : ''} added to queue
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                  Messages will be sent automatically with random delays between 30–40 seconds.
+                </Typography>
+              </Alert>
+              <Button
+                component={Link}
+                href="/whatsapp/queue"
+                variant="outlined"
+                startIcon={<ExternalLink size={16} />}
+                sx={{ alignSelf: 'flex-start' }}
+              >
+                View Queue
+              </Button>
+            </Stack>
+          ) : (
+            <Alert severity="error" sx={{ mt: 1 }}>
+              {queueResult.error}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose}>
+            {queueResult.success ? 'Done' : 'Close'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>Send Message</DialogTitle>
+      <DialogTitle>Queue Messages</DialogTitle>
       <DialogContent>
         <Stack spacing={2} pt={1}>
           <Typography variant="body2" color="text.secondary">
-            Sending to {recipients.length} recipient(s)
+            Adding {recipients.length} recipient(s) to queue
           </Typography>
 
           <Tabs value={mode} onChange={(_, v) => setMode(v as SendMode)} sx={{ minHeight: 36, '& .MuiTab-root': { minHeight: 36, py: 0.5 } }}>
@@ -310,8 +393,8 @@ export function SendTemplateModal({ open, sessionId: _sessionId, recipients, con
         <Button onClick={onClose}>Cancel</Button>
         <Button
           variant="contained" color="success"
-          startIcon={sending ? <CircularProgress size={16} /> : <Send size={16} />}
-          onClick={handleSend}
+          startIcon={sending ? <CircularProgress size={16} /> : <Clock size={16} />}
+          onClick={handleAddToQueue}
           disabled={
             sending ||
             (mode === 'text' && !textMessage.trim()) ||
@@ -319,7 +402,7 @@ export function SendTemplateModal({ open, sessionId: _sessionId, recipients, con
             (mode === 'media' && !mediaFile)
           }
         >
-          {sending ? 'Queuing...' : mode === 'media' ? `Send to ${recipients.length}` : `Queue ${recipients.length} message(s)`}
+          {sending ? 'Adding...' : `Add ${recipients.length} to Queue`}
         </Button>
       </DialogActions>
     </Dialog>

@@ -1,32 +1,29 @@
-import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/db';
-import WhatsAppQueueMessage from '@/models/WhatsAppQueueMessage';
+import { NextRequest } from 'next/server';
+import { z } from 'zod';
+import { requireEngineAuth } from '@/lib/utils/engine-auth';
+import { successResponse, errorResponse } from '@/lib/utils/apiResponse';
+import { QueueService } from '@/lib/services/queue.service';
+
+const recoverSchema = z.object({
+  engineId: z.string().min(1),
+});
 
 export async function POST(req: NextRequest) {
-  const secret = req.headers.get('x-engine-secret');
-  if (secret !== process.env.CRON_ENGINE_SECRET) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const { error, valid } = await requireEngineAuth(req);
+  if (error || !valid) return error || errorResponse('UNAUTHORIZED', 'Unauthorized', 401);
 
   try {
-    await connectDB();
-    const now = new Date();
-    
-    const result = await WhatsAppQueueMessage.updateMany(
-      { status: 'PROCESSING', processingLeaseUntil: { $lt: now } },
-      {
-        $set: {
-          status: 'PENDING',
-          processingStartedAt: null,
-          processingLeaseUntil: null,
-          engineId: null
-        }
-      }
-    );
+    const body = await req.json();
+    const parsed = recoverSchema.safeParse(body);
+    if (!parsed.success) {
+      return errorResponse('VALIDATION_ERROR', 'Invalid request body', 400);
+    }
 
-    return NextResponse.json({ recovered: result.modifiedCount });
+    const { engineId } = parsed.data;
+    const count = await QueueService.recoverStaleMessages(engineId);
+    return successResponse({ recovered: count });
   } catch (err) {
-    console.error('[internal/whatsapp/queue/recover] Error:', err);
-    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
+    const message = err instanceof Error ? err.message : 'Recover failed';
+    return errorResponse('RECOVER_FAILED', message, 500);
   }
 }

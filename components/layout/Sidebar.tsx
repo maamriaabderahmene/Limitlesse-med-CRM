@@ -107,7 +107,7 @@ export default function Sidebar() {
         <div className="relative">
           <Image
             src="/logo.svg"
-            alt="LimitlesseMed CRM"
+            alt="BizTrack CRM"
             width={160}
             height={48}
             className={cn(

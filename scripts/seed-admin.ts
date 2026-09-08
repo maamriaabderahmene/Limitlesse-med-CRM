@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { genUserId } from '../lib/utils/idGen';
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://dimahania6666_db_user:359MJwbueTdOvzKw@cluster0.s8omxz1.mongodb.net/?appName=Cluster0';
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://biztrackcrm_db_user:QSzxMKyivbueQHbm@ac-lli7rao-shard-00-00.uuubj21.mongodb.net:27017,ac-lli7rao-shard-00-01.uuubj21.mongodb.net:27017,ac-lli7rao-shard-00-02.uuubj21.mongodb.net:27017/biztrack_db?replicaSet=atlas-oix5vr-shard-0&authSource=admin&retryWrites=true&w=majority&ssl=true&appName=Biztrackcrm';
 
 async function seed() {
   console.log('Connecting to MongoDB...');
@@ -11,8 +11,8 @@ async function seed() {
 
   const usersCollection = mongoose.connection.collection('users');
 
-  const adminEmail = 'admin@limitlessemed.com';
-  const adminPassword = 'LimitlesseMed2026!';
+  const adminEmail = 'admin@mmpharma.com';
+  const adminPassword = 'MMPharma2026!';
   const hashedPassword = await bcrypt.hash(adminPassword, 12);
   const now = new Date();
 
@@ -28,7 +28,7 @@ async function seed() {
         },
       }
     );
-    console.log('Admin user password reset: admin@limitlessemed.com / LimitlesseMed2026!');
+    console.log('Admin user password reset: admin@mmpharma.com / MMPharma2026!');
   } else {
     await usersCollection.insertOne({
       userId: genUserId(),
@@ -46,7 +46,7 @@ async function seed() {
       updatedAt: now,
     });
 
-    console.log('Admin user created: admin@limitlessemed.com/ LimitlesseMed2026!');
+    console.log('Admin user created: admin@mmpharma.com/ MMPharma2026!');
   } 
   await mongoose.disconnect();
 }

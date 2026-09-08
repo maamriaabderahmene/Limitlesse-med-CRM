@@ -1,20 +1,31 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
+import crypto from 'crypto';
+
+// ============================================================
+// WhatsApp Message History — Permanent audit trail
+// ============================================================
+
+export type HistoryStatus = 'SUCCESS' | 'FAILED' | 'CANCELLED';
+export type HistoryContactType = 'CLIENT' | 'BUSINESS';
 
 export interface IWhatsAppMessageHistoryDocument extends Document {
   historyId: string;
   queueId: string;
   campaignId: string;
-  campaignName: string;
   userId: mongoose.Types.ObjectId;
-  createdBy: mongoose.Types.ObjectId;
+  createdBy: string;
   whatsappSessionId: mongoose.Types.ObjectId;
-  contactId: string;
-  contactType: 'CLIENT' | 'BUSINESS';
+  openwaSessionId: string;
+  sessionPhoneNumber: string | null;
+  contactId: mongoose.Types.ObjectId;
+  contactType: HistoryContactType;
+  contactName: string;
   phone: string;
   message: string;
+  messageType: string;
   templateId: string | null;
   templateName: string | null;
-  status: 'SUCCESS' | 'FAILED' | 'CANCELLED';
+  status: HistoryStatus;
   scheduledAt: Date;
   sentAt: Date | null;
   attempts: number;
@@ -28,21 +39,33 @@ export interface IWhatsAppMessageHistoryDocument extends Document {
 
 const WhatsAppMessageHistorySchema = new Schema<IWhatsAppMessageHistoryDocument>(
   {
-    historyId: { type: String, required: true, unique: true },
-    queueId: { type: String, required: true, unique: true },
+    historyId: {
+      type: String,
+      required: true,
+      unique: true,
+      default: () => crypto.randomUUID(),
+    },
+    queueId: { type: String, required: true },
     campaignId: { type: String, required: true },
-    campaignName: { type: String, default: '' },
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    whatsappSessionId: { type: Schema.Types.ObjectId, ref: 'WhatsAppSession', required: true },
-    contactId: { type: String, required: true },
+    createdBy: { type: String, required: true },
+    whatsappSessionId: {
+      type: Schema.Types.ObjectId,
+      ref: 'AgentWhatsAppSession',
+      required: true,
+    },
+    openwaSessionId: { type: String, required: true },
+    sessionPhoneNumber: { type: String, default: null },
+    contactId: { type: Schema.Types.ObjectId, required: true },
     contactType: {
       type: String,
       enum: ['CLIENT', 'BUSINESS'],
       required: true,
     },
+    contactName: { type: String, required: true },
     phone: { type: String, required: true },
     message: { type: String, required: true },
+    messageType: { type: String, default: 'text' },
     templateId: { type: String, default: null },
     templateName: { type: String, default: null },
     status: {
@@ -61,14 +84,26 @@ const WhatsAppMessageHistorySchema = new Schema<IWhatsAppMessageHistoryDocument>
   { timestamps: true }
 );
 
-WhatsAppMessageHistorySchema.index({ whatsappSessionId: 1 });
-WhatsAppMessageHistorySchema.index({ userId: 1 });
-WhatsAppMessageHistorySchema.index({ queueId: 1 }, { unique: true });
-WhatsAppMessageHistorySchema.index({ campaignId: 1 });
-WhatsAppMessageHistorySchema.index({ contactId: 1 });
-WhatsAppMessageHistorySchema.index({ sentAt: -1 });
-WhatsAppMessageHistorySchema.index({ status: 1 });
-WhatsAppMessageHistorySchema.index({ createdAt: -1 });
+// Unique reference to the original queue message
+WhatsAppMessageHistorySchema.index({ queueId: 1 }, { unique: true, name: 'idx_queueId_unique' });
+
+// Session-level audit queries
+WhatsAppMessageHistorySchema.index({ whatsappSessionId: 1 }, { name: 'idx_history_sessionId' });
+
+// User-scoped queries
+WhatsAppMessageHistorySchema.index({ userId: 1 }, { name: 'idx_history_userId' });
+
+// Campaign tracking
+WhatsAppMessageHistorySchema.index({ campaignId: 1 }, { name: 'idx_history_campaignId' });
+
+// Contact lookup
+WhatsAppMessageHistorySchema.index({ contactId: 1 }, { name: 'idx_history_contactId' });
+
+// Time-based queries (most recent first)
+WhatsAppMessageHistorySchema.index({ sentAt: -1 }, { name: 'idx_history_sentAt' });
+
+// Status filter
+WhatsAppMessageHistorySchema.index({ status: 1 }, { name: 'idx_history_status' });
 
 const WhatsAppMessageHistory: Model<IWhatsAppMessageHistoryDocument> =
   mongoose.models.WhatsAppMessageHistory ||
