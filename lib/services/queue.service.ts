@@ -957,6 +957,105 @@ export const QueueService = {
   },
 
   // ----------------------------------------------------------
+  // Re-queue a failed/cancelled message from history
+  // ----------------------------------------------------------
+  async requeueFromHistory(
+    historyId: string,
+    userId: string,
+    userRole: string
+  ): Promise<{ success: boolean; queueId?: string; scheduledAt?: Date; error?: string }> {
+    await connectDB();
+
+    const historyRecord = await WhatsAppMessageHistory.findOne({ historyId }).lean();
+    if (!historyRecord) {
+      return { success: false, error: 'History record not found' };
+    }
+
+    // Only FAILED and CANCELLED messages can be re-queued
+    if (historyRecord.status !== 'FAILED' && historyRecord.status !== 'CANCELLED') {
+      return { success: false, error: `Cannot re-queue a message with status ${historyRecord.status}` };
+    }
+
+    // Permission check
+    if (userRole !== 'ADMIN' && historyRecord.userId.toString() !== userId) {
+      return { success: false, error: 'Insufficient permissions' };
+    }
+
+    // Validate the session still exists and is accessible
+    const access = await this.validateSessionAccess(
+      userId,
+      userRole,
+      historyRecord.whatsappSessionId.toString()
+    );
+    if (!access.valid) {
+      return { success: false, error: access.error || 'Session access denied' };
+    }
+
+    // Schedule: append to end of session's existing queue
+    const latestExisting = await this.getSessionLatestScheduledAt(
+      historyRecord.whatsappSessionId.toString()
+    );
+    const now = new Date();
+    let scheduledAt: Date;
+    if (latestExisting && latestExisting.getTime() > now.getTime()) {
+      scheduledAt = new Date(latestExisting.getTime() + randomGap());
+    } else {
+      scheduledAt = new Date(now.getTime() + INITIAL_DELAY_MS);
+    }
+
+    const newQueueId = crypto.randomUUID();
+
+    await WhatsAppQueueMessage.create({
+      queueId: newQueueId,
+      campaignId: historyRecord.campaignId,
+      userId: historyRecord.userId,
+      createdBy: historyRecord.createdBy,
+      whatsappSessionId: historyRecord.whatsappSessionId,
+      contactId: historyRecord.contactId,
+      contactType: historyRecord.contactType,
+      contactName: historyRecord.contactName,
+      phone: historyRecord.phone,
+      message: historyRecord.message,
+      messageType: historyRecord.messageType,
+      templateId: historyRecord.templateId,
+      templateName: historyRecord.templateName,
+      templateVars: null,
+      mediaUrl: null,
+      mediaCaption: null,
+      mediaFilename: null,
+      status: 'PENDING',
+      scheduledAt,
+      attempts: 0,
+      maxAttempts: 3,
+    });
+
+    return { success: true, queueId: newQueueId, scheduledAt };
+  },
+
+  // ----------------------------------------------------------
+  // Bulk re-queue multiple failed/cancelled messages from history
+  // ----------------------------------------------------------
+  async bulkRequeueFromHistory(
+    historyIds: string[],
+    userId: string,
+    userRole: string
+  ): Promise<{ success: boolean; requeuedCount: number; errors: string[] }> {
+    const errors: string[] = [];
+    let requeuedCount = 0;
+
+    for (const historyId of historyIds) {
+      const result = await this.requeueFromHistory(historyId, userId, userRole);
+      if (result.success) {
+        requeuedCount++;
+      } else {
+        errors.push(`${historyId}: ${result.error}`);
+      }
+    }
+
+    return { success: requeuedCount > 0, requeuedCount, errors };
+  },
+
+  // ----------------------------------------------------------
   // Test mode simulation
   // ----------------------------------------------------------
   async _simulateSend(

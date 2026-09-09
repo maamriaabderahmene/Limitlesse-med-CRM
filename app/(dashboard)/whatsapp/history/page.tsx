@@ -1,9 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
-import { Box, Typography, Stack, TextField, Chip, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
-import { Clock } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { DataGrid, GridColDef, GridRowId } from '@mui/x-data-grid';
+import {
+  Box, Typography, Stack, TextField, Chip, Select, MenuItem,
+  FormControl, InputLabel, Button, Tooltip, Snackbar, Alert,
+  IconButton,
+} from '@mui/material';
+import { Clock, RefreshCw, RotateCcw, CheckCircle2 } from 'lucide-react';
 
 interface HistoryMessage {
   historyId: string;
@@ -40,12 +44,22 @@ export default function WhatsAppHistoryPage() {
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const loadData = async () => {
+  // Resend state
+  const [selectedIds, setSelectedIds] = useState<Set<GridRowId>>(new Set());
+  const [resendingIds, setResendingIds] = useState<Set<string>>(new Set());
+  const [bulkResending, setBulkResending] = useState(false);
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: 'success' | 'error' | 'info';
+  }>({ open: false, message: '', severity: 'info' });
+
+  const loadData = useCallback(async () => {
     try {
       const params = new URLSearchParams({ page: String(page + 1), limit: '20' });
       if (search) params.set('search', search);
       if (statusFilter !== 'ALL') params.set('status', statusFilter);
-      if (sessionFilter !== 'ALL') params.set('sessionId', sessionFilter);
+      if (sessionFilter !== 'ALL') params.set('whatsappSessionId', sessionFilter);
       if (typeFilter !== 'ALL') params.set('contactType', typeFilter);
       if (campaignIdFilter) params.set('campaignId', campaignIdFilter);
 
@@ -60,7 +74,7 @@ export default function WhatsAppHistoryPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, statusFilter, sessionFilter, typeFilter, campaignIdFilter]);
 
   const loadSessions = async () => {
     try {
@@ -81,7 +95,105 @@ export default function WhatsAppHistoryPage() {
   useEffect(() => {
     setLoading(true);
     loadData();
-  }, [page, search, statusFilter, sessionFilter, typeFilter, campaignIdFilter]);
+  }, [loadData]);
+
+  // --- Resend single message ---
+  const handleResend = async (historyId: string) => {
+    setResendingIds(prev => new Set(prev).add(historyId));
+    try {
+      const res = await fetch('/api/whatsapp/queue/resend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ historyId }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setSnackbar({
+          open: true,
+          message: 'Message re-queued successfully',
+          severity: 'success',
+        });
+        loadData();
+      } else {
+        setSnackbar({
+          open: true,
+          message: json.error?.message || 'Failed to re-queue message',
+          severity: 'error',
+        });
+      }
+    } catch {
+      setSnackbar({
+        open: true,
+        message: 'Network error — failed to re-queue',
+        severity: 'error',
+      });
+    } finally {
+      setResendingIds(prev => {
+        const next = new Set(prev);
+        next.delete(historyId);
+        return next;
+      });
+    }
+  };
+
+  // --- Bulk resend selected messages ---
+  const handleBulkResend = async () => {
+    // Filter to only FAILED / CANCELLED rows
+    const eligibleIds = Array.from(selectedIds).map(String).filter(id => {
+      const row = history.find(h => h.historyId === id);
+      return row && (row.status === 'FAILED' || row.status === 'CANCELLED');
+    });
+
+    if (eligibleIds.length === 0) {
+      setSnackbar({
+        open: true,
+        message: 'No failed or cancelled messages selected',
+        severity: 'info',
+      });
+      return;
+    }
+
+    setBulkResending(true);
+    try {
+      const res = await fetch('/api/whatsapp/queue/resend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ historyIds: eligibleIds }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        const count = json.data?.requeuedCount || 0;
+        const errors = json.data?.errors || [];
+        setSnackbar({
+          open: true,
+          message: `${count} message(s) re-queued${errors.length > 0 ? ` (${errors.length} failed)` : ''}`,
+          severity: errors.length > 0 ? 'info' : 'success',
+        });
+        setSelectedIds(new Set());
+        loadData();
+      } else {
+        setSnackbar({
+          open: true,
+          message: json.error?.message || 'Bulk re-queue failed',
+          severity: 'error',
+        });
+      }
+    } catch {
+      setSnackbar({
+        open: true,
+        message: 'Network error — bulk re-queue failed',
+        severity: 'error',
+      });
+    } finally {
+      setBulkResending(false);
+    }
+  };
+
+  // Count eligible (FAILED + CANCELLED) in selection
+  const eligibleSelectedCount = Array.from(selectedIds).map(String).filter(id => {
+    const row = history.find(h => h.historyId === id);
+    return row && (row.status === 'FAILED' || row.status === 'CANCELLED');
+  }).length;
 
   const columns: GridColDef[] = [
     { 
@@ -163,28 +275,89 @@ export default function WhatsAppHistoryPage() {
       headerName: 'Error', 
       width: 150,
       renderCell: (params) => (
-        <Typography variant="body2" color="error.main" noWrap sx={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-          {params.value || '-'}
-        </Typography>
+        <Tooltip title={params.value || ''} arrow>
+          <Typography variant="body2" color="error.main" noWrap sx={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+            {params.value || '-'}
+          </Typography>
+        </Tooltip>
       )
     },
     { 
       field: 'providerMessageId', 
       headerName: 'Provider Msg ID', 
-      width: 150,
+      width: 130,
       renderCell: (params) => (
         <Typography variant="body2" color="text.secondary" noWrap sx={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
           {params.value || '-'}
         </Typography>
       )
-    }
+    },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 120,
+      sortable: false,
+      filterable: false,
+      renderCell: (params) => {
+        const row = params.row as HistoryMessage;
+        const isResendable = row.status === 'FAILED' || row.status === 'CANCELLED';
+        const isResending = resendingIds.has(row.historyId);
+
+        if (!isResendable) {
+          return (
+            <Tooltip title="Delivered successfully" arrow>
+              <CheckCircle2 size={18} color="#4caf50" />
+            </Tooltip>
+          );
+        }
+
+        return (
+          <Tooltip title="Re-queue this message" arrow>
+            <span>
+              <IconButton
+                size="small"
+                color="primary"
+                disabled={isResending}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleResend(row.historyId);
+                }}
+                sx={{
+                  '&:hover': {
+                    bgcolor: 'primary.50',
+                  },
+                }}
+              >
+                {isResending ? (
+                  <RefreshCw size={18} className="animate-spin" />
+                ) : (
+                  <RotateCcw size={18} />
+                )}
+              </IconButton>
+            </span>
+          </Tooltip>
+        );
+      }
+    },
   ];
 
   return (
     <Box sx={{ p: 3 }}>
-      <Stack direction="row" alignItems="center" spacing={1.5} mb={3}>
-        <Clock size={28} />
-        <Typography variant="h5" fontWeight={700}>WhatsApp History</Typography>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" mb={3}>
+        <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Clock size={28} />
+          <Typography variant="h5" fontWeight={700}>WhatsApp History</Typography>
+        </Stack>
+
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => { setLoading(true); loadData(); }}
+          startIcon={<RefreshCw size={16} />}
+          sx={{ textTransform: 'none' }}
+        >
+          Refresh
+        </Button>
       </Stack>
 
       {/* Filters */}
@@ -247,6 +420,43 @@ export default function WhatsAppHistoryPage() {
         />
       </Stack>
 
+      {/* Bulk action bar */}
+      {selectedIds.size > 0 && (
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={2}
+          sx={{
+            mb: 2,
+            p: 1.5,
+            bgcolor: 'primary.50',
+            borderRadius: 1,
+            border: '1px solid',
+            borderColor: 'primary.200',
+          }}
+        >
+          <Typography variant="body2" fontWeight={600}>
+            {selectedIds.size} selected
+            {eligibleSelectedCount > 0 && eligibleSelectedCount < selectedIds.size && (
+              <Typography component="span" variant="body2" color="text.secondary">
+                {' '}({eligibleSelectedCount} eligible for re-queue)
+              </Typography>
+            )}
+          </Typography>
+          <Button
+            size="small"
+            variant="contained"
+            color="primary"
+            disabled={eligibleSelectedCount === 0 || bulkResending}
+            onClick={handleBulkResend}
+            startIcon={bulkResending ? <RefreshCw size={16} className="animate-spin" /> : <RotateCcw size={16} />}
+            sx={{ textTransform: 'none' }}
+          >
+            {bulkResending ? 'Re-queuing...' : `Add ${eligibleSelectedCount} to Queue`}
+          </Button>
+        </Stack>
+      )}
+
       <Box sx={{ height: 600 }}>
         <DataGrid
           rows={history}
@@ -258,15 +468,38 @@ export default function WhatsAppHistoryPage() {
           pageSizeOptions={[20]}
           paginationModel={{ page, pageSize: 20 }}
           onPaginationModelChange={(m) => setPage(m.page)}
+          checkboxSelection
+          rowSelectionModel={{ type: 'include', ids: selectedIds }}
+          onRowSelectionModelChange={(newSelection) => setSelectedIds(newSelection.ids)}
           getRowHeight={() => 52}
           disableRowSelectionOnClick
           sx={{
             border: 'none',
             '& .MuiDataGrid-cell:focus': { outline: 'none' },
-            '& .MuiDataGrid-row.selected': { bgcolor: 'success.lighter' },
+            '& .MuiDataGrid-row:hover': { bgcolor: 'action.hover' },
+            '& .MuiDataGrid-columnHeaderCheckbox .MuiDataGrid-columnHeaderTitleContainer': {
+              display: 'flex',
+            },
           }}
         />
       </Box>
+
+      {/* Snackbar notification */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar(prev => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          onClose={() => setSnackbar(prev => ({ ...prev, open: false }))}
+          severity={snackbar.severity}
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }
