@@ -1,8 +1,8 @@
 {
   "app": {
-    "name": "LimitlesseMed CRM",
+    "name": "Limitlesse Med CRM",
     "tagline": "Plateforme de gestion des leads",
-    "fullName": "LimitlesseMed CRM"
+    "fullName": "Limitlesse Med CRM"
   },
   "nav": {
     "dashboard": "Tableau de bord",

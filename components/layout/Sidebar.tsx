@@ -106,13 +106,13 @@ export default function Sidebar() {
       )}>
         <div className="relative">
           <Image
-            src="/logo.svg"
-            alt="BizTrack CRM"
+            src="/logo.jpg"
+            alt="Limitlesse Med"
             width={160}
             height={48}
             className={cn(
-              'flex-shrink-0 w-auto transition-all duration-300',
-              collapsed ? 'h-7' : 'h-8'
+              'flex-shrink-0 w-auto rounded-lg object-contain transition-all duration-300',
+              collapsed ? 'h-7 w-7' : 'h-8'
             )}
             priority
           />

@@ -87,7 +87,7 @@ export async function PATCH(
         userId: targetUser._id.toString(),
         type: NotificationType.USER_DEACTIVATED,
         title: 'Account deactivated',
-        body: 'Your BizTrack account has been deactivated. Contact your administrator.',
+        body: 'Your Limitlesse Med account has been deactivated. Contact your administrator.',
         metadata: { deactivatedBy: admin!.id },
       });
     }

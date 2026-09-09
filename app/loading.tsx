@@ -243,7 +243,7 @@ export default function Loading() {
 
         {/* Brand */}
         <h1 className="text-2xl font-bold text-ink mb-2 flex items-center gap-3">
-          <span className="text-gradient">BizTrack</span>
+          <span className="text-gradient">Limitlesse Med</span>
           <span className="text-ink-muted">CRM</span>
         </h1>
 

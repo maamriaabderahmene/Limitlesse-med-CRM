@@ -15,11 +15,18 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "MM Pharma CRM",
+  title: "Limitlesse Med CRM",
   description:
-    "Plateforme de gestion des leads — MM Pharma, spécialiste en désinfection médicale et hygiène corporelle",
+    "Plateforme de gestion des leads et CRM — Limitlesse Med, spécialiste en matériel et fournitures médicales",
   icons: {
-    icon: "/icon.svg",
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
+  openGraph: {
+    title: "Limitlesse Med CRM",
+    description: "Plateforme de gestion des leads et CRM — Limitlesse Med",
+    siteName: "Limitlesse Med",
+    images: [{ url: "/logo.jpg" }],
   },
 };
 

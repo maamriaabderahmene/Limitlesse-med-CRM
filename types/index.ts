@@ -1,5 +1,5 @@
 // ============================================================
-// BizTrack CRM — Shared TypeScript Types & Interfaces
+// Limitlesse Med CRM — Shared TypeScript Types & Interfaces
 // ============================================================
 
 export enum Role {

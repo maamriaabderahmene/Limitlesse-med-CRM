@@ -314,7 +314,7 @@ export default function SignInPage() {
 
           {/* Footer */}
           <p className="text-center text-ink-faint text-xs mt-8">
-            BizTrack CRM v1.0 — Secure enterprise lead management
+            Limitlesse Med CRM v1.0 — Secure enterprise lead management
           </p>
         </div>
       </div>

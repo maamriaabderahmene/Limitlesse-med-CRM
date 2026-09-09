@@ -5,3 +5,4 @@ OPENWA_API_KEY=owa_k1_d12611ba63f8c8ac801d71542c585ecb8358c6e3a0949dd31cd0570388
 OPENWA_WEBHOOK_SECRET=WwSvQ6XaDO7E5fGexjC9MTvmSK+h9E3cveljmSnLiRY=
 OPENWA_WEBHOOK_URL=https://mmparapharma-erp.vercel.app/api/whatsapp/webhooks
 OPENWA_SESSION_ID=f73907b7-298c-46c1-ac0a-e52df59efd8d
+
